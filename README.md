@@ -1,7 +1,15 @@
-# PortSwigger Web Security Academy — Complete Lab Walkthroughs in Arabic (279/279)
+<div align="center">
+
+<h1>
+  PortSwigger Web Security Academy — Complete Lab Walkthroughs (279/279)
+  <br><br>
+  <sup>شرح وحلول جميع اللابات بالعربي مع خطوات الاستغلال وطرق ترقيع الثغرات</sup>
+</h1>
 
 [![PortSwigger Academy](https://img.shields.io/badge/PortSwigger%20Academy-279%2F279%20Completed-ff6633?style=for-the-badge&logo=burpsuite&logoColor=white)](https://portswigger.net/web-security)
 [![Language](https://img.shields.io/badge/Language-Arabic%20(English%20Tech%20Terms%20%26%20Payloads)-blue?style=for-the-badge)](#)
+
+</div>
 
 A comprehensive, structured collection of detailed technical walkthroughs and remediation notes written in **Arabic** (retaining technical terms, HTTP requests, and payloads in **English**), covering **all 279 labs** available on the **PortSwigger Web Security Academy** at the time of publication.
 
