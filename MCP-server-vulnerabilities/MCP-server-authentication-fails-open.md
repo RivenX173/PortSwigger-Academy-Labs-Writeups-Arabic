@@ -6,8 +6,8 @@
 سنقوم بتسجيل الدخول إلى حساب `wiener:peter` ونقوم بنسخ الـ `API Key`، ثم سنقوم بإرسال طلب تهيئة إلى `/mcp` مع وضع الـ `API Key` الخاص بـ `wiener` في ترويسة `Authorization: Bearer`
 ```http
 POST /mcp HTTP/2
-Host: 0a6600d70445b7b4837d965c003300fc.web-security-academy.net
-Cookie: session=iaeMiVoxGoTCITG0GNo11UYLDvFER6qD
+Host: 0a6c008f0431993a827706df001400e8.web-security-academy.net
+Cookie: session=hUiIiF4YmwSPElbRFGU5kkEb68o85WJN
 Content-Type: application/json
 Accept: application/json, text/event-stream
 Authorization: Bearer Hx9r8bV9tAyrsnvJl28mOveJATMcs5Aj
