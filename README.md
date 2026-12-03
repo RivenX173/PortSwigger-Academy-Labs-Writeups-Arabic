@@ -1,9 +1,9 @@
-# PortSwigger Web Security Academy — Complete Lab Walkthroughs in Arabic (273/273)
+# PortSwigger Web Security Academy — Complete Lab Walkthroughs in Arabic (279/279)
 
-[![PortSwigger Academy](https://img.shields.io/badge/PortSwigger%20Academy-273%2F273%20Completed-ff6633?style=for-the-badge&logo=burpsuite&logoColor=white)](https://portswigger.net/web-security)
+[![PortSwigger Academy](https://img.shields.io/badge/PortSwigger%20Academy-279%2F279%20Completed-ff6633?style=for-the-badge&logo=burpsuite&logoColor=white)](https://portswigger.net/web-security)
 [![Language](https://img.shields.io/badge/Language-Arabic%20(English%20Tech%20Terms%20%26%20Payloads)-blue?style=for-the-badge)](#)
 
-A comprehensive, structured collection of detailed technical walkthroughs and remediation notes written in **Arabic** (retaining technical terms, HTTP requests, and payloads in **English**), covering **all 273 labs** available on the **PortSwigger Web Security Academy** at the time of publication.
+A comprehensive, structured collection of detailed technical walkthroughs and remediation notes written in **Arabic** (retaining technical terms, HTTP requests, and payloads in **English**), covering **all 279 labs** available on the **PortSwigger Web Security Academy** at the time of publication.
 
 ---
 
@@ -39,6 +39,7 @@ All labs are organized into topic-based directories matching the official PortSw
 ├── Information-disclosure-vulnerabilities/
 ├── Insecure-deserialization/
 ├── JWT-attacks/
+├── MCP-server-vulnerabilities/
 ├── NoSQL-injection/
 ├── OAuth-authentication/
 ├── OS-command-injection/
@@ -70,7 +71,7 @@ All labs are organized into topic-based directories matching the official PortSw
 
 ## Disclaimer & Notes
 
-- **Lab Count Scope:** The total count of **273 labs** reflects the complete curriculum available on PortSwigger Web Security Academy at the time this repository was published and may increase as new labs are added in the future.
+- **Lab Count Scope:** The total count of **279 labs** reflects the complete curriculum available on PortSwigger Web Security Academy at the time this repository was published and may increase as new labs are added in the future.
 
 - **Educational Purpose Only:** All techniques, payloads, and exploits documented here are intended strictly for educational purposes and authorized security testing.
 
