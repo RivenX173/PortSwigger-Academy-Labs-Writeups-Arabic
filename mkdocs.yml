@@ -12,7 +12,7 @@ use_directory_urls: true
 
 theme:
   name: material
-  language: ar
+  language: ar-custom
   direction: rtl
   custom_dir: overrides
   logo: https://avatars.githubusercontent.com/u/283069949?v=4
@@ -59,7 +59,7 @@ extra_javascript:
 
 extra:
   # ضع هنا كود التحقق من Google Search Console (الجزء الموجود في content فقط)
-  google_site_verification: ""
+  google_site_verification: "google9b48fbbd222e4e33"
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/RivenX173

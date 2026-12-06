@@ -73,7 +73,7 @@
       <div class="section-head">
         <div>
           <h2>تصفح حسب نوع الثغرة</h2>
-          <p>اختر القسم الذي تريده، أو يمكنك البحث باسم اللاب أو نوع الثغرة</p>
+          <p>اختر القسم الذي تريده، أو ابحث باسم اللاب</p>
         </div>
 
         <div class="search-box">
@@ -81,14 +81,22 @@
             <circle cx="11" cy="11" r="7"></circle>
             <path d="m20 20-3.5-3.5"></path>
           </svg>
-          <label for="hpSearchInput" class="sr-only">ابحث في الأقسام</label>
-          <input id="hpSearchInput" type="search" placeholder="ابحث باسم اللاب أو الثغرة..." autocomplete="off" spellcheck="false">
+          <label for="hpSearchInput" class="sr-only">ابحث باسم اللاب</label>
+          <input id="hpSearchInput" type="search" placeholder="ابحث باسم اللاب..." autocomplete="off" spellcheck="false">
         </div>
       </div>
 
       <div class="results-line">
         <span><strong id="hpResultCount">{{TOPICS_COUNT}}</strong> <span id="hpResultLabel">قسم</span></span>
         <span class="sr-only" id="hpLiveStatus" aria-live="polite"></span>
+      </div>
+
+      <div class="lab-results" id="hpLabResults" hidden>
+        <div class="lab-results__head">
+          <h3>اللابات المطابقة</h3>
+          <span id="hpLabCount"></span>
+        </div>
+        <ul class="lab-results__list" id="hpLabList"></ul>
       </div>
 
       <div class="cards" id="hpCards">
@@ -98,8 +106,7 @@
       </div>
 
       <div class="empty" id="hpEmpty" hidden>
-        <strong>مفيش نتائج مطابقة</strong>
-        جرّب اسم تاني، أو ابحث بالاسم الإنجليزي للثغرة.
+        <strong>لا يوجد نتائج مطابقة</strong>
       </div>
     </div>
   </section>
@@ -124,5 +131,7 @@
       </div>
     </div>
   </section>
+
+  <script type="application/json" id="hpLabsData">{{LABS_JSON}}</script>
 
 </div>

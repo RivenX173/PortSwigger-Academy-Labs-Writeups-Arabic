@@ -10,6 +10,7 @@ that temporary copy.
 from __future__ import annotations
 
 import html
+import json
 import re
 import shutil
 from pathlib import Path
@@ -300,12 +301,13 @@ def make_topic_index(folder: Path, display: str, description: str) -> int:
     return len(labs)
 
 
-def make_home(cards: str, labs_count: int, topics_count: int) -> None:
+def make_home(cards: str, labs_count: int, topics_count: int, labs_json: str) -> None:
     template = (SRC / "homepage.html").read_text(encoding="utf-8")
     page = (
         template.replace("{{CARDS}}", cards)
         .replace("{{LABS_COUNT}}", str(labs_count))
         .replace("{{TOPICS_COUNT}}", str(topics_count))
+        .replace("{{LABS_JSON}}", labs_json)
     )
     front_matter = """---
 title: الرئيسية
@@ -352,6 +354,7 @@ def main() -> None:
     labs_count = 0
     topics_count = 0
     card_parts: list[str] = []
+    lab_index: list[dict[str, str]] = []
 
     for folder in ordered:
         labs = sorted(p for p in folder.glob("*.md") if p.name != "index.md")
@@ -366,6 +369,16 @@ def main() -> None:
         labs_count += count
         topics_count += 1
 
+        for lab in labs:
+            lab_index.append(
+                {
+                    "t": lab_title(lab),
+                    "u": f"{folder.name}/{quote(lab.stem)}/",
+                    "c": display,
+                    "k": keywords,
+                }
+            )
+
         index = topics_count - 1
         card_parts.append(
             f'        <a class="card" style="--i:{index}" href="{folder.name}/" '
@@ -378,7 +391,15 @@ def main() -> None:
             "        </a>"
         )
 
-    make_home("\n\n".join(card_parts), labs_count, topics_count)
+    labs_json = json.dumps(lab_index, ensure_ascii=False, separators=(",", ":"))
+    # Keep the JSON safe inside a <script> element.
+    labs_json = (
+        labs_json.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
+
+    make_home("\n\n".join(card_parts), labs_count, topics_count, labs_json)
 
     # Any topic not listed in CATEGORIES still gets a readable .pages file.
     for folder in folders:

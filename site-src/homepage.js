@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  var MAX_RESULTS = 60;
+
   function normalize(value) {
     return String(value || "")
       .toLowerCase()
@@ -14,39 +16,125 @@
 
   function initHomePage() {
     var input = document.getElementById("hpSearchInput");
-    var cards = Array.prototype.slice.call(
-      document.querySelectorAll("#hpCards .card")
-    );
-    if (!input || !cards.length) return;
+    if (!input) return;
     if (input.dataset.hpReady === "1") return;
     input.dataset.hpReady = "1";
 
+    var cards = document.getElementById("hpCards");
+    var labResults = document.getElementById("hpLabResults");
+    var labList = document.getElementById("hpLabList");
+    var labCount = document.getElementById("hpLabCount");
     var resultCount = document.getElementById("hpResultCount");
     var resultLabel = document.getElementById("hpResultLabel");
     var empty = document.getElementById("hpEmpty");
     var live = document.getElementById("hpLiveStatus");
+    var data = document.getElementById("hpLabsData");
 
-    var items = cards.map(function (card) {
+    var labs = [];
+    if (data) {
+      try {
+        labs = JSON.parse(data.textContent || "[]");
+      } catch (error) {
+        labs = [];
+      }
+    }
+
+    var labItems = labs.map(function (lab) {
+      var title = String(lab.t || "");
       return {
-        el: card,
-        text: normalize((card.dataset.keywords || "") + " " + card.textContent),
+        title: title,
+        url: String(lab.u || ""),
+        category: String(lab.c || ""),
+        titleText: normalize(title),
       };
     });
 
-    function applyFilter() {
-      var query = normalize(input.value);
-      var visible = 0;
+    var defaultCount = resultCount ? resultCount.textContent : "";
 
-      items.forEach(function (item) {
-        var match = !query || item.text.indexOf(query) !== -1;
-        item.el.hidden = !match;
-        if (match) visible += 1;
+    function relevance(item, query) {
+      if (item.titleText === query) return 0;
+      if (item.titleText.indexOf(query) === 0) return 1;
+      if (item.titleText.indexOf(query) !== -1) return 2;
+      return 3;
+    }
+
+    function renderLabs(matches, query) {
+      if (!labResults || !labList) return;
+
+      if (!query) {
+        labResults.hidden = true;
+        labList.textContent = "";
+        if (labCount) labCount.textContent = "";
+        return;
+      }
+
+      labResults.hidden = false;
+      labList.textContent = "";
+
+      var shown = matches.slice(0, MAX_RESULTS);
+      var fragment = document.createDocumentFragment();
+
+      shown.forEach(function (item) {
+        var li = document.createElement("li");
+        li.className = "lab-result";
+
+        var link = document.createElement("a");
+        link.className = "lab-result__link";
+        link.href = item.url;
+
+        var title = document.createElement("span");
+        title.className = "lab-result__title";
+        title.dir = "ltr";
+        title.textContent = item.title;
+
+        var category = document.createElement("span");
+        category.className = "lab-result__cat";
+        category.dir = "ltr";
+        category.textContent = item.category;
+
+        link.append(title, category);
+        li.appendChild(link);
+        fragment.appendChild(li);
       });
 
-      if (resultCount) resultCount.textContent = String(visible);
-      if (resultLabel) resultLabel.textContent = query ? "نتيجة" : "قسم";
-      if (empty) empty.hidden = visible !== 0;
-      if (live) live.textContent = query ? visible + " نتيجة للبحث" : "";
+      labList.appendChild(fragment);
+
+      if (labCount) {
+        labCount.textContent =
+          matches.length > shown.length
+            ? "أول " + shown.length + " من " + matches.length
+            : matches.length + " لاب";
+      }
+    }
+
+    function applyFilter() {
+      var query = normalize(input.value);
+      var terms = query.split(" ").filter(Boolean);
+      var matches = [];
+
+      if (query && labItems.length) {
+        matches = labItems.filter(function (item) {
+          return terms.every(function (term) {
+            return item.titleText.indexOf(term) !== -1;
+          });
+        });
+
+        matches.sort(function (a, b) {
+          return relevance(a, query) - relevance(b, query);
+        });
+      }
+
+      if (cards) cards.hidden = Boolean(query);
+      renderLabs(matches, query);
+
+      if (resultCount) {
+        resultCount.textContent = query ? String(matches.length) : defaultCount;
+      }
+      if (resultLabel) resultLabel.textContent = query ? "لاب" : "قسم";
+      if (empty) empty.hidden = !(query && matches.length === 0);
+      if (live) {
+        live.textContent = query ? matches.length + " نتيجة للبحث" : "";
+      }
     }
 
     input.addEventListener("input", applyFilter);
