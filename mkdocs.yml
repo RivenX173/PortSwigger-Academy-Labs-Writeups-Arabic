@@ -60,6 +60,8 @@ extra_javascript:
   - javascripts/homepage.js?v=20261206
 
 extra:
+  # يمنع Material من إضافة سطر "Made with Material for MkDocs" أسفل الصفحة
+  generator: false
   google_site_verification: "NEC5bus7sf5PDZbIymvPM8Fk_CRm0jctU7w7YUQs1T4"
   social:
     - icon: fontawesome/brands/github
