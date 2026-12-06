@@ -1,0 +1,128 @@
+<div class="home-page">
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse"></span> {{LABS_COUNT}}/{{LABS_COUNT}} لاب مكتمل</span>
+
+        <h1>
+          حلول لابات <span class="grad" dir="ltr">PortSwigger</span><br>
+          بالعربي
+        </h1>
+
+        <p class="hero-lead">
+          شرح عملي لكل لاب: الهدف، خطوات الاستغلال، وطرق ترقيع الثغرة.
+        </p>
+
+        <div class="hero-actions">
+          <a class="hp-btn hp-btn-primary" href="#categories">
+            تصفح الأقسام
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12l7 7 7-7"></path>
+            </svg>
+          </a>
+          <a class="hp-btn hp-btn-secondary" href="#about">
+            اقرأ الملاحظات
+          </a>
+        </div>
+
+        <div class="stats" aria-label="إحصائيات المشروع">
+          <div class="stat"><strong>{{LABS_COUNT}}</strong><span>لاب</span></div>
+          <div class="stat"><strong>{{TOPICS_COUNT}}</strong><span>قسم</span></div>
+          <div class="stat"><strong>3</strong><span>مستويات</span></div>
+          <div class="stat"><strong>100%</strong><span>عربي</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="terminal">
+          <div class="term-bar">
+            <span class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></span>
+            <span class="term-title">recon.sh</span>
+          </div>
+          <pre><code><span class="prompt">$</span> whoami
+<span class="out">RivenX173</span>
+
+<span class="prompt">$</span> find labs -type f | wc -l
+<span class="out">{{LABS_COUNT}}</span>
+
+<span class="prompt">$</span> cat status.json
+{
+  <span class="key">"solved"</span>: <span class="val">{{LABS_COUNT}}</span>,
+  <span class="key">"language"</span>: <span class="val">"Arabic"</span>,
+  <span class="key">"status"</span>: <span class="val">"complete"</span>
+}
+
+<span class="prompt">$</span> <span class="cursor"></span></code></pre>
+          <div class="term-foot"><span class="status-dot"></span> All labs solved</div>
+        </div>
+
+        <div class="operator" aria-hidden="true">
+          <img src="https://avatars.githubusercontent.com/u/283069949?v=4" alt="" width="44" height="44" referrerpolicy="no-referrer">
+          <span class="operator-meta">
+            <strong>RivenX173</strong>
+            <span>Arabic Writeups</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="categories">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>تصفح حسب نوع الثغرة</h2>
+          <p>اختر القسم الذي تريده، أو يمكنك البحث باسم اللاب أو نوع الثغرة</p>
+        </div>
+
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <label for="hpSearchInput" class="sr-only">ابحث في الأقسام</label>
+          <input id="hpSearchInput" type="search" placeholder="ابحث باسم اللاب أو الثغرة..." autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="results-line">
+        <span><strong id="hpResultCount">{{TOPICS_COUNT}}</strong> <span id="hpResultLabel">قسم</span></span>
+        <span class="sr-only" id="hpLiveStatus" aria-live="polite"></span>
+      </div>
+
+      <div class="cards" id="hpCards">
+
+{{CARDS}}
+
+      </div>
+
+      <div class="empty" id="hpEmpty" hidden>
+        <strong>مفيش نتائج مطابقة</strong>
+        جرّب اسم تاني، أو ابحث بالاسم الإنجليزي للثغرة.
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-about" id="about">
+    <div class="container">
+      <div class="notice">
+        <span class="notice-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 10v6M12 7h.01"></path>
+          </svg>
+        </span>
+        <div>
+          <h3>ملاحظات</h3>
+          <ul>
+            <li>تمت كتابة هذه الحلول بشكل عفوي أثناء حل اللابات كمرجع شخصي، لذا من المتوقع وجود أخطاء إملائية أو نحوية طفيفة.</li>
+            <li>تمثل جزئية "ترقيع الثغرة" بحثًا شخصيًا، وليست حلولًا رسمية من PortSwigger، لذا قد توجد أخطاء تقنية أو حالات استثنائية غير مكتملة. ورغم أن الخطوات مكتوبة بأسلوب إلزامي ("ويجب...")، إلا أنه ليس من الضروري تطبيقها دفعة واحدة، إذ تمثل بعض النقاط مناهج بديلة أو طبقات دفاعية متعددة، وقد يكون تطبيق جزء منها كافيًا حسب بنية التطبيق.</li>
+            <li>على الرغم من أن PortSwigger يضع "Server-Side Parameter Pollution (SSPP)" ضمن "API testing"، إلا أني فضلت فصله كنوع مستقل.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

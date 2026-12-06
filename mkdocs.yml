@@ -1,0 +1,97 @@
+site_name: حلول لابات PortSwigger بالعربي
+site_url: https://rivenx173.github.io/PortSwigger-Academy-Labs-Writeups-Arabic/
+site_description: "حلول وشرح جميع لابات PortSwigger Web Security Academy بالعربي: الهدف، خطوات الاستغلال، والترقيع."
+site_author: RivenX173
+copyright: RivenX173 · PortSwigger Arabic lab writeups
+
+# ملفات الشرح الأصلية لا يتم نقلها أو تعديلها.
+# سكربت scripts/prepare_site.py يبني نسخة مؤقتة داخل .site-docs وقت البناء فقط.
+docs_dir: .site-docs
+site_dir: site
+use_directory_urls: true
+
+theme:
+  name: material
+  language: ar
+  direction: rtl
+  custom_dir: overrides
+  logo: https://avatars.githubusercontent.com/u/283069949?v=4
+  favicon: https://avatars.githubusercontent.com/u/283069949?v=4
+  font:
+    text: IBM Plex Sans Arabic
+    code: IBM Plex Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: الوضع الداكن
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: الوضع الفاتح
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+
+repo_url: https://github.com/RivenX173/PortSwigger-Academy-Labs-Writeups-Arabic
+repo_name: RivenX173/PortSwigger-Academy-Labs-Writeups-Arabic
+edit_uri: ""
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/homepage.js
+
+extra:
+  # ضع هنا كود التحقق من Google Search Console (الجزء الموجود في content فقط)
+  google_site_verification: ""
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/RivenX173
+      name: GitHub
+    - icon: fontawesome/brands/x-twitter
+      link: https://x.com/RivenX173
+      name: X / Twitter
+
+plugins:
+  - search:
+      lang:
+        - ar
+        - en
+  - awesome-pages
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - footnotes
+  - toc:
+      permalink: true
+      permalink_title: رابط مباشر لهذا القسم
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
