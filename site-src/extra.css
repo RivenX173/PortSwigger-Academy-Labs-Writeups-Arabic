@@ -864,3 +864,8 @@ body:has(.home-page) .md-content {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* إخفاء زر النسخ من شاشة الـ Terminal في الصفحة الرئيسية */
+.md-typeset .home-page .terminal .md-clipboard {
+  display: none !important;
+}
