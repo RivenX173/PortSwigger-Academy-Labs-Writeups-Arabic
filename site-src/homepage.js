@@ -71,11 +71,17 @@
 
     var labItems = labs.map(function (lab) {
       var title = String(lab.t || "");
+      var category = String(lab.c || "");
+      var keywords = String(lab.k || "");
       return {
         title: title,
         url: String(lab.u || ""),
-        category: String(lab.c || ""),
+        category: category,
         titleText: normalize(title),
+        // Also match the category name and the Arabic/English keywords, so
+        // searching "Business Logic" or "حقن" finds every lab in that topic.
+        metaText: normalize(category + " " + keywords),
+        searchText: normalize(title + " " + category + " " + keywords),
       };
     });
 
@@ -145,7 +151,7 @@
       if (query && labItems.length) {
         matches = labItems.filter(function (item) {
           return terms.every(function (term) {
-            return item.titleText.indexOf(term) !== -1;
+            return item.searchText.indexOf(term) !== -1;
           });
         });
 

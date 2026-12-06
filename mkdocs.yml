@@ -55,10 +55,11 @@ extra_css:
   - stylesheets/extra.css
 
 extra_javascript:
-  - javascripts/homepage.js
+  # The ?v= query busts the browser/GitHub Pages cache whenever the search
+  # script changes, so visitors do not keep running an old homepage.js.
+  - javascripts/homepage.js?v=20261206
 
 extra:
-  # ضع هنا كود التحقق من Google Search Console (الجزء الموجود في content فقط)
   google_site_verification: "NEC5bus7sf5PDZbIymvPM8Fk_CRm0jctU7w7YUQs1T4"
   social:
     - icon: fontawesome/brands/github
