@@ -216,6 +216,15 @@
   text-decoration-color: currentColor;
 }
 
+.md-typeset h1 a,
+.md-typeset h2 a,
+.md-typeset h3 a,
+.md-typeset h4 a,
+.md-typeset h5 a,
+.md-typeset h6 a {
+  text-decoration: none;
+}
+
 .md-typeset hr {
   border-bottom: 1px solid var(--site-border);
 }
