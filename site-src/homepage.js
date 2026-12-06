@@ -262,6 +262,250 @@
     applyFilter();
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Table of contents: clicking and highlighting                        */
+  /*                                                                     */
+  /* Material's instant navigation intercepts in-page anchor links and    */
+  /* calls history.back() when the hash is already in the URL. The click  */
+  /* then does nothing (the address bar can even lose the hash), and the  */
+  /* scroll-spy only repaints after a noticeable delay. This section      */
+  /* takes over in-page anchors in the capture phase, scrolls             */
+  /* synchronously and repaints the TOC from the real scroll position, so  */
+  /* a clicked entry always moves the page and turns brass immediately.   */
+  /* ------------------------------------------------------------------ */
+
+  // The last entry clicked in the TOC. Kept until the reader scrolls away,
+  // so a short section clamped by the viewport bottom still stays highlighted.
+  var pinnedToc = null;
+
+  // Cached scroll-margin-top values: reading computed styles on every scroll
+  // event for every heading is unnecessarily expensive.
+  var tocOffsetCache = typeof WeakMap === "function" ? new WeakMap() : null;
+
+  function tocHash(anchor) {
+    var href = anchor.getAttribute("href") || "";
+    if (href.charAt(0) !== "#" || href.length < 2) return "";
+    try {
+      return decodeURIComponent(href.slice(1));
+    } catch (error) {
+      return href.slice(1);
+    }
+  }
+
+  function tocTarget(anchor) {
+    var id = tocHash(anchor);
+    return id ? document.getElementById(id) : null;
+  }
+
+  // Use the theme's own scroll-margin-top so we land where the browser and
+  // Material's scroll-spy expect a heading to be after an anchor jump.
+  function tocOffset(target) {
+    if (target && tocOffsetCache && tocOffsetCache.has(target)) {
+      return tocOffsetCache.get(target);
+    }
+    var offset = 0;
+    if (target) {
+      offset = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+    }
+    if (!offset) {
+      var header = document.querySelector(".md-header");
+      offset = (header ? header.offsetHeight : 0) + 24;
+    }
+    if (target && tocOffsetCache) tocOffsetCache.set(target, offset);
+    return offset;
+  }
+
+  function tocLinks() {
+    return document.querySelectorAll(
+      ".md-nav--secondary a.md-nav__link[href^='#']"
+    );
+  }
+
+  function updateTocClasses(currentId) {
+    var links = tocLinks();
+    for (var i = 0; i < links.length; i++) {
+      var active = tocHash(links[i]) === currentId;
+      links[i].classList.toggle("md-nav__link--active", active);
+    }
+  }
+
+  function syncTocActive() {
+    var links = tocLinks();
+    if (!links.length) return;
+
+    var targets = [];
+    var seen = {};
+    for (var i = 0; i < links.length; i++) {
+      var id = tocHash(links[i]);
+      if (!id || seen[id]) continue;
+      var target = document.getElementById(id);
+      if (!target) continue;
+      seen[id] = true;
+      targets.push({ id: id, el: target });
+    }
+    if (!targets.length) return;
+
+    var y = window.pageYOffset;
+
+    // A click wins over the normal scroll-spy until the reader scrolls away.
+    if (pinnedToc) {
+      if (Math.abs(y - pinnedToc.y) > 16) {
+        pinnedToc = null;
+      } else if (seen[pinnedToc.id]) {
+        updateTocClasses(pinnedToc.id);
+        return;
+      }
+    }
+
+    var max = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    var atBottom = y >= max - 2;
+    var current = null;
+
+    for (var t = 0; t < targets.length; t++) {
+      var target = targets[t];
+      var docTop =
+        target.el.getBoundingClientRect().top + y - tocOffset(target.el);
+      if (docTop <= y + 1) {
+        current = target.id;
+      } else {
+        break;
+      }
+    }
+
+    // Material also activates the last entry once the page is fully scrolled.
+    if (atBottom) current = targets[targets.length - 1].id;
+
+    updateTocClasses(current);
+  }
+
+  function scrollToTocTarget(anchor, updateHash) {
+    if (!tocTarget(anchor)) return false;
+
+    var target = tocTarget(anchor);
+    var top =
+      target.getBoundingClientRect().top + window.pageYOffset -
+      tocOffset(target);
+    var max = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+
+    window.scrollTo(0, Math.round(Math.min(Math.max(top, 0), max)));
+
+    var id = tocHash(anchor);
+    if (updateHash) {
+      var hash = "#" + encodeURIComponent(id);
+      if (window.location.hash === hash) {
+        history.replaceState(history.state, "", hash);
+      } else {
+        history.pushState(null, "", hash);
+      }
+    }
+
+    pinnedToc = { id: id, y: window.pageYOffset };
+    syncTocActive();
+
+    // Material's scroll-spy may repaint shortly after; keep the clicked entry
+    // highlighted while we are still at the same scroll position.
+    window.setTimeout(syncTocActive, 120);
+    window.setTimeout(syncTocActive, 420);
+    return true;
+  }
+
+  function ensureHashTarget() {
+    if (!window.location.hash) {
+      syncTocActive();
+      return;
+    }
+    var id;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch (error) {
+      id = window.location.hash.slice(1);
+    }
+    var target = document.getElementById(id);
+    if (!target) {
+      syncTocActive();
+      return;
+    }
+    var rect = target.getBoundingClientRect();
+    var offset = tocOffset(target);
+    if (rect.top < offset - 4 || rect.top > window.innerHeight - 40) {
+      var top = rect.top + window.pageYOffset - offset;
+      var max = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      window.scrollTo(0, Math.round(Math.min(Math.max(top, 0), max)));
+      pinnedToc = { id: id, y: window.pageYOffset };
+    }
+    syncTocActive();
+  }
+
+  function initTocNavigation() {
+    var root = document.documentElement;
+    if (root.dataset.hpToc !== "1") {
+      root.dataset.hpToc = "1";
+
+      window.addEventListener("hashchange", function () {
+        window.requestAnimationFrame(ensureHashTarget);
+      });
+
+      document.addEventListener(
+        "click",
+        function (event) {
+          if (event.defaultPrevented) return;
+          if (
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+
+          var node = event.target;
+          if (!node || !node.closest) return;
+          var anchor = node.closest(
+            ".md-nav--secondary a[href^='#'], .md-content a[href^='#']"
+          );
+          if (!anchor || anchor.target || !tocTarget(anchor)) return;
+
+          // Stop Material's instant navigation handler from treating this as
+          // a page navigation (and from running its history.back() trick).
+          event.preventDefault();
+          event.stopImmediatePropagation();
+
+          // Close the mobile table of contents drawer after choosing an entry.
+          var tocToggle = document.getElementById("__toc");
+          if (tocToggle && tocToggle.checked) tocToggle.checked = false;
+
+          scrollToTocTarget(anchor, true);
+        },
+        true
+      );
+
+      // Cheap (one query plus a few rect reads): update synchronously so the
+      // brass highlight never lags behind a click or a wheel scroll.
+      window.addEventListener("scroll", syncTocActive, { passive: true });
+
+      window.addEventListener("resize", function () {
+        if (tocOffsetCache) tocOffsetCache = new WeakMap();
+        syncTocActive();
+      });
+    }
+
+    // Re-run after instant navigation swapped the article and its TOC.
+    if (tocOffsetCache) tocOffsetCache = new WeakMap();
+    pinnedToc = null;
+    syncTocActive();
+    window.setTimeout(ensureHashTarget, 0);
+  }
+
   // Publish the real header/footer heights to CSS. The desktop layout pins
   // the footer to the bottom of the viewport and sizes the sidebar scroll
   // areas from these values, so a taller footer (wrapped links, larger font)
@@ -283,12 +527,16 @@
     initHeaderSearchMessage();
     initSearchHighlightSync();
     initHomePage();
+    initTocNavigation();
     syncLayoutMetrics();
   }
 
   window.addEventListener("resize", syncLayoutMetrics);
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(syncLayoutMetrics);
+    document.fonts.ready.then(function () {
+      syncLayoutMetrics();
+      syncTocActive();
+    });
   }
 
   if (window.document$ && typeof window.document$.subscribe === "function") {
