@@ -240,6 +240,10 @@ CATEGORIES: dict[str, tuple[str, str, str, str]] = {
 
 H1_LINK_RE = re.compile(r"^#\s+\[(.+?)\]\([^)]*\)\s*$", re.MULTILINE)
 H1_TEXT_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
+MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+INLINE_CODE_RE = re.compile(r"`([^`]*)`")
+STRONG_RE = re.compile(r"(\*\*|__)(.+?)\1")
+EM_RE = re.compile(r"(?<![A-Za-z0-9])([*_])([^*_]+)\1(?![A-Za-z0-9])")
 
 
 def copy_lab_folders() -> list[Path]:
@@ -262,16 +266,65 @@ def copy_lab_folders() -> list[Path]:
     return copied
 
 
+def clean_title(raw: str) -> str:
+    """Turn a Markdown H1 into plain text suitable for nav, cards and search."""
+    text = html.unescape(raw)
+    text = MD_LINK_RE.sub(r"\1", text)
+    text = INLINE_CODE_RE.sub(r"\1", text)
+    text = STRONG_RE.sub(r"\2", text)
+    text = EM_RE.sub(r"\2", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    # Non-breaking and directional marks show up in some upstream headings.
+    text = text.replace("\u00a0", " ").replace("\u200e", "").replace("\u200f", "")
+    text = text.replace("`", "")
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def lab_title(path: Path) -> str:
     """Read the first H1 of a writeup and return a clean title."""
     text = path.read_text(encoding="utf-8", errors="replace")
     match = H1_LINK_RE.search(text)
     if match:
-        return match.group(1).strip()
+        return clean_title(match.group(1))
     match = H1_TEXT_RE.search(text)
     if match:
-        return match.group(1).strip().strip("`*_ ")
-    return path.stem.replace("-", " ")
+        return clean_title(match.group(1))
+    return clean_title(path.stem.replace("-", " "))
+
+
+def add_page_title(path: Path, title: str) -> None:
+    """Add a clean title to the generated copy only.
+
+    The original Markdown H1 keeps its inline-code formatting, while MkDocs
+    uses this front-matter title for the sidebar and browser title, so
+    backticks no longer appear there.
+    """
+    text = path.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff")
+    title_line = f"title: {json.dumps(title, ensure_ascii=False)}"
+
+    # Preserve an existing front matter block, if a future lab file has one.
+    if text.startswith("---\n"):
+        end = text.find("\n---", 4)
+        if end != -1:
+            existing = re.sub(
+                r"^title:.*$", "", text[4:end], flags=re.MULTILINE
+            ).strip("\n")
+            block = f"{title_line}\n{existing}".strip("\n")
+            path.write_text(
+                f"---\n{block}\n---{text[end + 4:]}", encoding="utf-8"
+            )
+            return
+
+    path.write_text(f"---\n{title_line}\n---\n\n{text}", encoding="utf-8")
+
+
+def apply_page_titles(folders: list[Path]) -> None:
+    """Give every copied lab a clean front-matter title for the sidebar."""
+    for folder in folders:
+        for lab in folder.glob("*.md"):
+            if lab.name == "index.md":
+                continue
+            add_page_title(lab, lab_title(lab))
 
 
 def make_topic_index(folder: Path, display: str, description: str) -> int:
@@ -346,6 +399,7 @@ def make_robots() -> None:
 def main() -> None:
     folders = copy_lab_folders()
     make_assets()
+    apply_page_titles(folders)
 
     by_name = {folder.name: folder for folder in folders}
     ordered = [by_name[name] for name in CATEGORIES if name in by_name]

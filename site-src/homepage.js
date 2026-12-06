@@ -75,6 +75,62 @@
     syncHint();
   }
 
+  // Material stores the search-highlight term in the URL (?h=...) and injects
+  // <mark data-md-highlight> nodes into the page. It never removes them when
+  // the search box is emptied, so the highlight would stick around. Keep the
+  // search box and the URL in sync: when the box is empty, drop the "h"
+  // parameter and unwrap the highlight marks.
+  function clearSearchHighlight() {
+    var url = new URL(window.location.href);
+    if (url.searchParams.has("h")) {
+      url.searchParams.delete("h");
+      try {
+        history.replaceState(
+          history.state,
+          "",
+          url.pathname + url.search + url.hash
+        );
+      } catch (error) {
+        // Some embedded browsers block history updates; the marks are still
+        // removed below, which is the important part.
+      }
+    }
+
+    var marks = document.querySelectorAll("mark[data-md-highlight]");
+    for (var i = marks.length - 1; i >= 0; i--) {
+      var mark = marks[i];
+      var parent = mark.parentNode;
+      if (!parent) continue;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      parent.removeChild(mark);
+      parent.normalize();
+    }
+  }
+
+  function initSearchHighlightSync() {
+    var input = document.querySelector(".md-search__input");
+    if (!input || input.dataset.hpHighlightSync === "1") return;
+    input.dataset.hpHighlightSync = "1";
+
+    function syncHighlight() {
+      if (!String(input.value || "").trim()) clearSearchHighlight();
+    }
+
+    input.addEventListener("input", syncHighlight);
+    input.addEventListener("change", syncHighlight);
+    input.addEventListener("search", syncHighlight);
+    // Landing from a search result leaves the box empty (Material clears it),
+    // so focusing the empty box is also treated as "I am done with that
+    // search" and the old highlight is removed.
+    input.addEventListener("focus", syncHighlight);
+
+    if (input.form) {
+      input.form.addEventListener("reset", function () {
+        window.setTimeout(clearSearchHighlight, 0);
+      });
+    }
+  }
+
   function initHomePage() {
     var input = document.getElementById("hpSearchInput");
     if (!input) return;
@@ -208,6 +264,7 @@
 
   function initAll() {
     initHeaderSearchMessage();
+    initSearchHighlightSync();
     initHomePage();
   }
 
