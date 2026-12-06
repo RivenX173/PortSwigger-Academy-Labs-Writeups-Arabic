@@ -3,6 +3,12 @@
 
   var ARABIC_RE = /[\u0600-\u06FF]/;
 
+  // Keep the parsed lab index between instant-navigation re-renders. The home
+  // page content is replaced on every Material instant navigation, so the
+  // <template> holding the JSON is re-read each time, and this cache makes the
+  // repeat initialization cheap (and protects against a missing node).
+  var labsCache = null;
+
   function normalize(value) {
     return String(value || "")
       .toLowerCase()
@@ -23,6 +29,20 @@
         return word && !ARABIC_RE.test(word);
       })
       .join(" ");
+  }
+
+  // Reads the lab index from the inert <template id="hpLabsData">. Returns
+  // null when the node is missing or the JSON is malformed, so the caller can
+  // fall back to the cache.
+  function readLabsData() {
+    var holder = document.getElementById("hpLabsData");
+    if (!holder) return null;
+    var text = holder.content ? holder.content.textContent : holder.textContent;
+    try {
+      return JSON.parse(String(text || "").trim() || "[]");
+    } catch (error) {
+      return null;
+    }
   }
 
   // حقل البحث في الهيدر: إزالة رسالة المتصفح الإنجليزية ("Please fill out
@@ -69,13 +89,14 @@
     var resultLabel = document.getElementById("hpResultLabel");
     var empty = document.getElementById("hpEmpty");
     var live = document.getElementById("hpLiveStatus");
-    var data = document.getElementById("hpLabsData");
 
-    var labs = [];
-    if (data) {
-      try {
-        labs = JSON.parse(data.textContent || "[]");
-      } catch (error) {
+    var labs = labsCache;
+    if (!labs) {
+      var parsed = readLabsData();
+      if (parsed) {
+        labs = parsed;
+        labsCache = parsed;
+      } else {
         labs = [];
       }
     }

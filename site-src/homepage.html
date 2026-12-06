@@ -133,6 +133,12 @@
     </div>
   </section>
 
-  <script type="application/json" id="hpLabsData">{{LABS_JSON}}</script>
+  <!--
+    بيانات البحث تعيش داخل <template> وليس <script> عن قصد:
+    الـ instant navigation في Material يعيد إنشاء كل <script> داخلي مع كل تنقل،
+    فيحذف منها id و type وتصبح #hpLabsData غير موجودة، وبالتالي يرجع البحث صفر
+    نتائج حتى يتم عمل refresh كامل للصفحة.
+  -->
+  <template id="hpLabsData">{{LABS_JSON}}</template>
 
 </div>
