@@ -282,13 +282,32 @@
   // event for every heading is unnecessarily expensive.
   var tocOffsetCache = typeof WeakMap === "function" ? new WeakMap() : null;
 
+  // Material's instant navigation rewrites the TOC links to absolute URLs
+  // (e.g. "/Lab/#%D8%A7%D9%84%D9%87%D8%AF%D9%81"), so checking for a leading
+  // "#" silently matched nothing and the custom highlighting never ran. Accept
+  // both "#id" and a full URL that points back to the current page.
   function tocHash(anchor) {
     var href = anchor.getAttribute("href") || "";
-    if (href.charAt(0) !== "#" || href.length < 2) return "";
+    var marker = href.indexOf("#");
+    if (marker === -1 || marker === href.length - 1) return "";
+
+    var base = href.slice(0, marker);
+    if (base) {
+      var target;
+      try {
+        target = new URL(href, window.location.href);
+      } catch (error) {
+        return "";
+      }
+      var targetPath = target.pathname.replace(/\/+$/, "");
+      var herePath = window.location.pathname.replace(/\/+$/, "");
+      if (targetPath !== herePath) return "";
+    }
+
     try {
-      return decodeURIComponent(href.slice(1));
+      return decodeURIComponent(href.slice(marker + 1));
     } catch (error) {
-      return href.slice(1);
+      return href.slice(marker + 1);
     }
   }
 
@@ -316,9 +335,7 @@
   }
 
   function tocLinks() {
-    return document.querySelectorAll(
-      ".md-nav--secondary a.md-nav__link[href^='#']"
-    );
+    return document.querySelectorAll(".md-nav--secondary a.md-nav__link[href]");
   }
 
   function updateTocClasses(currentId) {
@@ -471,7 +488,7 @@
           var node = event.target;
           if (!node || !node.closest) return;
           var anchor = node.closest(
-            ".md-nav--secondary a[href^='#'], .md-content a[href^='#']"
+            ".md-nav--secondary a[href], .md-content a[href]"
           );
           if (!anchor || anchor.target || !tocTarget(anchor)) return;
 
