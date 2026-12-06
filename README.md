@@ -12,8 +12,17 @@
 </div>
 
 A comprehensive, structured collection of detailed technical walkthroughs and remediation notes written in **Arabic** (retaining technical terms, HTTP requests, and payloads in **English**), covering **all 279 labs** available on the **PortSwigger Web Security Academy** at the time of publication.
+<div align="center">
+<br>
 
----
+<a href="https://rivenx173.github.io/PortSwigger-Academy-Labs-Writeups-Arabic/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/open-site-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/open-site-light.svg">
+    <img src=".github/assets/open-site-light.svg" alt="افتح الموقع الكامل — rivenx173.github.io" width="600">
+  </picture>
+</a>
+</div>
 
 ## Overview
 
@@ -69,6 +78,8 @@ All labs are organized into topic-based directories matching the official PortSw
 * Although PortSwigger groups **Server-Side Parameter Pollution (SSPP)** under *API testing*, it is separated into its own standalone folder (`Server-side-parameter-pollution/`) for easier navigation.
 
 ## How to Use This Repository
+
+- **Read It as a Website:** The same writeups are published as a browsable site with search, dark mode, and RTL layout → **<https://rivenx173.github.io/PortSwigger-Academy-Labs-Writeups-Arabic>**
 
 - **Browse by Vulnerability:** Navigate into any topic folder above to view all labs under that category.
 
