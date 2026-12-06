@@ -1,0 +1,15 @@
+# ملفات مؤقتة يتم إنشاؤها وقت البناء فقط
+.site-docs/
+site/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# أنظمة التشغيل والمحررات
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
