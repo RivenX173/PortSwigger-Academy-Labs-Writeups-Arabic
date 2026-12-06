@@ -828,7 +828,7 @@ body:has(.home-page) .md-content {
 /* ------------------------------------------------------------------ */
 /* Notice / about                                                      */
 /* ------------------------------------------------------------------ */
-.md-typeset .home-page #about {
+.md-typeset .home-page #Notes {
   padding-top: 0;
   padding-bottom: 72px;
 }
