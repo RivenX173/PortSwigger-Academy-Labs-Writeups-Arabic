@@ -364,6 +364,9 @@ def make_home(cards: str, labs_count: int, topics_count: int, labs_json: str) ->
     )
     front_matter = """---
 title: الرئيسية
+# لا تُضاف الصفحة الرئيسية إلى فهرس البحث الشامل:
+search:
+  exclude: true
 hide:
   - navigation
   - toc
