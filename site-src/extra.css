@@ -394,8 +394,8 @@
 
 .md-typeset .topic-meta {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.55rem;
+  align-items: center;
+  gap: 0.45rem;
   margin: 0 0 2rem;
   padding: 0.4rem 0.85rem;
   border: 1px solid var(--site-border);
@@ -406,15 +406,16 @@
 }
 .md-typeset .topic-meta strong {
   font-family: var(--site-mono);
-  font-size: 1.55rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--site-text);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--site-brass);
 }
 .md-typeset .topic-meta span {
   color: var(--site-muted);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
+  line-height: 1.2;
 }
 
 .md-typeset .lab-list {
@@ -1335,6 +1336,13 @@ body:has(.home-page) .md-content {
   background: var(--site-olive);
   box-shadow: none;
   border-bottom: 1px solid var(--site-brass-soft);
+}
+
+/* In dark mode the header follows the screenshot: deep olive instead of
+   the light green used for other accents. */
+[data-md-color-scheme="slate"] .md-header {
+  background: var(--md-primary-fg-color);
+  border-bottom-color: rgba(201, 169, 107, 0.18);
 }
 
 .md-header__title {
