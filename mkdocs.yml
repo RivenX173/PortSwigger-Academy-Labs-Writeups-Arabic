@@ -52,7 +52,8 @@ repo_name: ""
 edit_uri: ""
 
 extra_css:
-  - stylesheets/extra.css
+  # The ?v= query busts the browser/GitHub Pages cache when the theme changes.
+  - stylesheets/extra.css?v=20261206d
 
 extra_javascript:
   # The ?v= query busts the browser/GitHub Pages cache whenever the search

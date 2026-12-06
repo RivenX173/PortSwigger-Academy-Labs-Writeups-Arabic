@@ -244,6 +244,7 @@ MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 INLINE_CODE_RE = re.compile(r"`([^`]*)`")
 STRONG_RE = re.compile(r"(\*\*|__)(.+?)\1")
 EM_RE = re.compile(r"(?<![A-Za-z0-9])([*_])([^*_]+)\1(?![A-Za-z0-9])")
+FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
 
 
 def copy_lab_folders() -> list[Path]:
@@ -292,8 +293,8 @@ def lab_title(path: Path) -> str:
     return clean_title(path.stem.replace("-", " "))
 
 
-def add_page_title(path: Path, title: str) -> None:
-    """Add a clean title to the generated copy only.
+def add_page_title(path: Path, title: str, kicker: str = "") -> None:
+    """Add a clean title and a visual kicker to the generated copy only.
 
     The original Markdown H1 keeps its inline-code formatting, while MkDocs
     uses this front-matter title for the sidebar and browser title, so
@@ -301,6 +302,8 @@ def add_page_title(path: Path, title: str) -> None:
     """
     text = path.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff")
     title_line = f"title: {json.dumps(title, ensure_ascii=False)}"
+    front = f"---\n{title_line}\n---\n\n"
+    content = text
 
     # Preserve an existing front matter block, if a future lab file has one.
     if text.startswith("---\n"):
@@ -310,44 +313,107 @@ def add_page_title(path: Path, title: str) -> None:
                 r"^title:.*$", "", text[4:end], flags=re.MULTILINE
             ).strip("\n")
             block = f"{title_line}\n{existing}".strip("\n")
-            path.write_text(
-                f"---\n{block}\n---{text[end + 4:]}", encoding="utf-8"
-            )
-            return
+            front = f"---\n{block}\n---\n\n"
+            content = text[end + 4 :].lstrip("\n")
 
-    path.write_text(f"---\n{title_line}\n---\n\n{text}", encoding="utf-8")
+    if kicker:
+        content = f"{kicker}\n\n{content}"
+
+    path.write_text(front + content, encoding="utf-8")
+
+
+def normalize_fences(path: Path) -> None:
+    """Insert the blank lines Python-Markdown needs around fenced code.
+
+    Some writeups put a fence directly after a paragraph.  Without a blank
+    line the fence is parsed as part of the paragraph and the resulting HTML
+    nests ``<pre>`` inside ``<p>``, which is invalid and renders badly.
+    Only top-level fences are touched so lists/admonitions keep their
+    indentation.
+    """
+    text = path.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff")
+    lines = text.split("\n")
+    out: list[str] = []
+    fence_char: str | None = None
+    fence_len = 0
+
+    for index, line in enumerate(lines):
+        match = FENCE_RE.match(line)
+        if fence_char is None:
+            if match and not match.group(1):
+                if out and out[-1].strip():
+                    out.append("")
+                fence_char = match.group(2)[0]
+                fence_len = len(match.group(2))
+            out.append(line)
+        else:
+            out.append(line)
+            if (
+                match
+                and not match.group(1)
+                and match.group(2)[0] == fence_char
+                and len(match.group(2)) >= fence_len
+                and not match.group(3).strip()
+            ):
+                fence_char = None
+                if index + 1 < len(lines) and lines[index + 1].strip():
+                    out.append("")
+
+    new_text = "\n".join(out)
+    if new_text != text:
+        path.write_text(new_text, encoding="utf-8")
 
 
 def apply_page_titles(folders: list[Path]) -> None:
-    """Give every copied lab a clean front-matter title for the sidebar."""
+    """Normalise the copied Markdown and add a clean front-matter title."""
     for folder in folders:
+        display, code, _keywords, _description = CATEGORIES.get(
+            folder.name,
+            (folder.name.replace("-", " "), folder.name[:4].upper(), "", ""),
+        )
+        kicker = (
+            '<p class="article-kicker">'
+            f"<strong>{html.escape(code)}</strong>"
+            " <span>·</span> <span>WRITEUP</span></p>"
+        )
         for lab in folder.glob("*.md"):
             if lab.name == "index.md":
                 continue
-            add_page_title(lab, lab_title(lab))
+            normalize_fences(lab)
+            add_page_title(lab, lab_title(lab), kicker)
 
 
-def make_topic_index(folder: Path, display: str, description: str) -> int:
+def make_topic_index(
+    folder: Path,
+    display: str,
+    code: str,
+    description: str,
+    section_no: int,
+) -> int:
     labs = sorted(p for p in folder.glob("*.md") if p.name != "index.md")
     lines = [
         "---",
         f"title: {display}",
         "---",
         "",
-        f"# {display}",
-        "",
-        f'<p class="topic-intro">{html.escape(description)}</p>',
-        "",
-        f'<p class="topic-count">عدد اللابات: <strong>{len(labs)}</strong></p>',
-        "",
-        '<ul class="lab-list">',
+        '<div class="topic-page">',
+        f'  <p class="topic-kicker"><strong>{html.escape(code)}</strong>'
+        f" <span>·</span> <span>{section_no:02d}</span></p>",
+        f'  <h1 class="topic-title">{html.escape(display)}</h1>',
+        f'  <p class="topic-intro">{html.escape(description)}</p>',
+        f'  <p class="topic-meta"><strong>{len(labs)}</strong>'
+        " <span>لاب في هذا القسم</span></p>",
+        '  <ul class="lab-list">',
     ]
     for lab in labs:
         # Raw HTML links are used here because some lab filenames contain
         # backticks/parentheses that confuse Markdown link destinations.
         url = quote(lab.stem) + "/"
-        lines.append(f'  <li><a href="{url}">{html.escape(lab_title(lab))}</a></li>')
-    lines.append("</ul>")
+        lines.append(
+            f'    <li><a href="{url}" dir="auto">{html.escape(lab_title(lab))}</a></li>'
+        )
+    lines.append("  </ul>")
+    lines.append("</div>")
 
     (folder / "index.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (folder / ".pages").write_text(f"title: {display}\n", encoding="utf-8")
@@ -422,7 +488,8 @@ def main() -> None:
             folder.name,
             (folder.name.replace("-", " "), folder.name[:4].upper(), folder.name, ""),
         )
-        count = make_topic_index(folder, display, description)
+        section_no = topics_count + 1
+        count = make_topic_index(folder, display, code, description, section_no)
         labs_count += count
         topics_count += 1
 
