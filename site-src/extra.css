@@ -15,6 +15,7 @@
   --md-primary-fg-color--light: #2b3827;
   --md-primary-fg-color--dark: #0f140f;
   --md-accent-fg-color: #c9a96b;
+  --md-typeset-a-color: var(--md-accent-fg-color);
 }
 
 /* Avatar logo */
