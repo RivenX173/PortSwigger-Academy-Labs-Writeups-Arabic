@@ -66,7 +66,6 @@ All labs are organized into topic-based directories matching the official PortSw
 ```
 
  **Notes:**
-* A small number of multi-category labs appear in their secondary topic folder with a direct cross-reference link to the primary full writeup to avoid content duplication.
 * Although PortSwigger groups **Server-Side Parameter Pollution (SSPP)** under *API testing*, it is separated into its own standalone folder (`Server-side-parameter-pollution/`) for easier navigation.
 
 ## How to Use This Repository
