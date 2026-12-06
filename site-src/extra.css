@@ -866,6 +866,7 @@ body:has(.home-page) .md-content {
 }
 
 /* إخفاء زر النسخ من شاشة الـ Terminal في الصفحة الرئيسية */
+.md-typeset .home-page .terminal .md-code__nav,
 .md-typeset .home-page .terminal .md-code__button,
 .md-typeset .home-page .terminal .md-clipboard {
   display: none !important;
