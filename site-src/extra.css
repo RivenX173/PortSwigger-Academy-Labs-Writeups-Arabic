@@ -1442,6 +1442,70 @@ body:has(.home-page) .md-search {
   background: #1a271a;
 }
 
+/* ------------------------------------------------------------------ */
+/* Fixed footer + independently scrolling sidebars (desktop)           */
+/*                                                                     */
+/* The footer used to sit wherever the article ended, so on short notes */
+/* it appeared in the middle of the screen and the sticky table of      */
+/* contents kept drawing over it. On desktop it is now pinned to the    */
+/* bottom of the viewport, and both sidebars get their own scroll area  */
+/* that stops above it. `--site-footer-h` / `--site-header-h` are set   */
+/* from homepage.js so the values follow the real rendered heights.     */
+/* ------------------------------------------------------------------ */
+:root {
+  --site-header-h: 2.4rem;
+  --site-footer-h: 3.4rem;
+}
+
+/* From tablet landscape upward the table of contents is sticky, so this is
+   where the footer has to stop travelling with the article. */
+@media screen and (min-width: 60em) {
+  .md-footer {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 4;
+  }
+
+  /* Leave room after the article so its last line can scroll clear of
+     the fixed bar instead of staying hidden underneath it. */
+  body {
+    padding-bottom: var(--site-footer-h);
+  }
+
+  /* The table of contents scrolls on its own; the wheel stops at its
+     edges instead of leaking into the article behind it. */
+  .md-sidebar--secondary .md-sidebar__scrollwrap {
+    height: calc(
+      100vh - var(--site-header-h) - var(--site-footer-h) - 3.4rem
+    ) !important;
+    overscroll-behavior: contain;
+  }
+}
+
+/* On full desktop the primary (lab list) sidebar is a sticky column too. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    height: calc(
+      100vh - var(--site-header-h) - var(--site-footer-h) - 3.4rem
+    ) !important;
+    overscroll-behavior: contain;
+  }
+}
+
+/* On phones the footer keeps its normal place at the end of the page,
+   but it must paint over any sticky content that reaches it. */
+@media screen and (max-width: 59.984375em) {
+  .md-footer {
+    position: relative;
+    z-index: 3;
+  }
+}
+
+.md-sidebar__scrollwrap {
+  overscroll-behavior: contain;
+}
+
 .md-top {
   border-radius: 2px;
   background: var(--site-surface);

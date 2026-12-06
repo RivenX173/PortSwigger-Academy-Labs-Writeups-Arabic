@@ -262,10 +262,33 @@
     applyFilter();
   }
 
+  // Publish the real header/footer heights to CSS. The desktop layout pins
+  // the footer to the bottom of the viewport and sizes the sidebar scroll
+  // areas from these values, so a taller footer (wrapped links, larger font)
+  // never hides the end of the table of contents.
+  function syncLayoutMetrics() {
+    var root = document.documentElement;
+    var header = document.querySelector(".md-header");
+    var footer = document.querySelector(".md-footer");
+
+    if (header) {
+      root.style.setProperty("--site-header-h", header.offsetHeight + "px");
+    }
+    if (footer) {
+      root.style.setProperty("--site-footer-h", footer.offsetHeight + "px");
+    }
+  }
+
   function initAll() {
     initHeaderSearchMessage();
     initSearchHighlightSync();
     initHomePage();
+    syncLayoutMetrics();
+  }
+
+  window.addEventListener("resize", syncLayoutMetrics);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncLayoutMetrics);
   }
 
   if (window.document$ && typeof window.document$.subscribe === "function") {

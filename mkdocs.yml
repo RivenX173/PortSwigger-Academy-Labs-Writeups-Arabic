@@ -53,12 +53,12 @@ edit_uri: ""
 
 extra_css:
   # The ?v= query busts the browser/GitHub Pages cache when the theme changes.
-  - stylesheets/extra.css?v=20261206f
+  - stylesheets/extra.css?v=20261206g
 
 extra_javascript:
   # The ?v= query busts the browser/GitHub Pages cache whenever the search
   # script changes, so visitors do not keep running an old homepage.js.
-  - javascripts/homepage.js?v=20261206c
+  - javascripts/homepage.js?v=20261206d
 
 extra:
   # يمنع Material من إضافة سطر "Made with Material for MkDocs" أسفل الصفحة
