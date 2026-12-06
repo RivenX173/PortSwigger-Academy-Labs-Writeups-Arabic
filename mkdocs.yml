@@ -53,7 +53,7 @@ edit_uri: ""
 
 extra_css:
   # The ?v= query busts the browser/GitHub Pages cache when the theme changes.
-  - stylesheets/extra.css?v=20261206h
+  - stylesheets/extra.css?v=20261206i
 
 extra_javascript:
   # The ?v= query busts the browser/GitHub Pages cache whenever the search
