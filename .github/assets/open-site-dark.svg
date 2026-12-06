@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="70" viewBox="0 0 380 70" role="img" aria-labelledby="btnTitle">
+  <title id="btnTitle">افتح الموقع الكامل</title>
+  <rect x="9" y="9" width="362" height="54" rx="4" fill="#C9A96B" fill-opacity="0.18"/>
+  <rect x="5" y="5" width="362" height="54" rx="4" fill="#171E16" stroke="#C9A96B" stroke-opacity="0.55" stroke-width="1"/>
+  <circle cx="336" cy="21" r="3" fill="#7D3F35"/>
+  <circle cx="346" cy="21" r="3" fill="#B08D57"/>
+  <circle cx="356" cy="21" r="3" fill="#5F7A5A"/>
+  <text x="30" y="38" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" fill="#C9A96B">&#8599;</text>
+  <text x="186" y="33" text-anchor="middle" direction="rtl" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif" font-size="17.5" font-weight="600" fill="#E9E3D2">افتح الموقع الكامل</text>
+  <text x="186" y="48" text-anchor="middle" direction="ltr" font-family="'IBM Plex Mono', Consolas, monospace" font-size="9.5" letter-spacing="0.06em" fill="#E9E3D2" fill-opacity="0.55">rivenx173.github.io</text>
+</svg>
