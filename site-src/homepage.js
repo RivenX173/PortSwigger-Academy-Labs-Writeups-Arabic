@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var MAX_RESULTS = 60;
+  var ARABIC_RE = /[\u0600-\u06FF]/;
 
   function normalize(value) {
     return String(value || "")
@@ -12,6 +12,17 @@
       .replace(/ة/g, "ه")
       .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim();
+  }
+
+  // Search is English-only: drop Arabic keywords so an Arabic query cannot
+  // match a whole topic and flood the results.
+  function englishOnly(value) {
+    return String(value || "")
+      .split(/\s+/)
+      .filter(function (word) {
+        return word && !ARABIC_RE.test(word);
+      })
+      .join(" ");
   }
 
   // حقل البحث في الهيدر: إزالة رسالة المتصفح الإنجليزية ("Please fill out
@@ -72,14 +83,14 @@
     var labItems = labs.map(function (lab) {
       var title = String(lab.t || "");
       var category = String(lab.c || "");
-      var keywords = String(lab.k || "");
+      var keywords = englishOnly(lab.k);
       return {
         title: title,
         url: String(lab.u || ""),
         category: category,
         titleText: normalize(title),
-        // Also match the category name and the Arabic/English keywords, so
-        // searching "Business Logic" or "حقن" finds every lab in that topic.
+        // Also match the category name and the English keywords, so searching
+        // "Business Logic" or "sqli" finds every lab in that topic.
         metaText: normalize(category + " " + keywords),
         searchText: normalize(title + " " + category + " " + keywords),
       };
@@ -107,10 +118,9 @@
       labResults.hidden = false;
       labList.textContent = "";
 
-      var shown = matches.slice(0, MAX_RESULTS);
       var fragment = document.createDocumentFragment();
 
-      shown.forEach(function (item) {
+      matches.forEach(function (item) {
         var li = document.createElement("li");
         li.className = "lab-result";
 
@@ -136,10 +146,7 @@
       labList.appendChild(fragment);
 
       if (labCount) {
-        labCount.textContent =
-          matches.length > shown.length
-            ? "أول " + shown.length + " من " + matches.length
-            : matches.length + " لاب";
+        labCount.textContent = matches.length + " لاب";
       }
     }
 
