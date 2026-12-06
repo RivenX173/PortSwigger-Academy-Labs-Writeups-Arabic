@@ -14,6 +14,36 @@
       .trim();
   }
 
+  // حقل البحث في الهيدر: إزالة رسالة المتصفح الإنجليزية ("Please fill out
+  function initHeaderSearchMessage() {
+    var input = document.querySelector(".md-search__input");
+    if (!input || input.dataset.hpHint === "1") return;
+    input.dataset.hpHint = "1";
+
+    input.required = false;
+    input.removeAttribute("required");
+
+    function syncHint() {
+      if (String(input.value || "").trim()) {
+        input.removeAttribute("title");
+      } else {
+        input.title = "بحث شامل داخل الحلول";
+      }
+    }
+
+    input.addEventListener("input", syncHint);
+    input.addEventListener("change", syncHint);
+    input.addEventListener("search", syncHint);
+
+    if (input.form) {
+      input.form.addEventListener("reset", function () {
+        window.setTimeout(syncHint, 0);
+      });
+    }
+
+    syncHint();
+  }
+
   function initHomePage() {
     var input = document.getElementById("hpSearchInput");
     if (!input) return;
@@ -142,11 +172,16 @@
     applyFilter();
   }
 
-  if (window.document$ && typeof window.document$.subscribe === "function") {
-    window.document$.subscribe(initHomePage);
-  } else if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initHomePage);
-  } else {
+  function initAll() {
+    initHeaderSearchMessage();
     initHomePage();
+  }
+
+  if (window.document$ && typeof window.document$.subscribe === "function") {
+    window.document$.subscribe(initAll);
+  } else if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAll);
+  } else {
+    initAll();
   }
 })();
