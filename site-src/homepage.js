@@ -540,12 +540,204 @@
     }
   }
 
+  // Material fetches the repository's stars/forks once and writes them into
+  // the header source link. Instant navigation replaces the sidebar (and its
+  // own source link) but keeps the header, so the drawer lost the stats until
+  // a full reload. Re-apply the already-fetched facts to every empty source
+  // link after each navigation, cloning the markup Material itself generated.
+  function buildRepoFacts() {
+    var existing = document.querySelector(
+      ".md-source__repository .md-source__facts"
+    );
+    if (existing) return existing.cloneNode(true);
+
+    // Fallback for a direct landing where our code runs before Material has
+    // populated its source link: reuse the facts Material cached in
+    // sessionStorage (same key its __md_get helper uses).
+    var stored = null;
+    try {
+      if (typeof window.__md_get === "function") {
+        stored = window.__md_get("__source", window.sessionStorage);
+      }
+    } catch (error) {
+      stored = null;
+    }
+    if (!stored || typeof stored !== "object") return null;
+
+    var keys = Object.keys(stored);
+    if (!keys.length) return null;
+
+    var list = document.createElement("ul");
+    list.className = "md-source__facts";
+
+    keys.forEach(function (key) {
+      var value = stored[key];
+      var item = document.createElement("li");
+      item.className = "md-source__fact md-source__fact--" + key;
+      if (typeof value === "number" && value > 999) {
+        var digits = +((value - 950) % 1000 > 99);
+        value = ((value + 1e-6) / 1000).toFixed(digits) + "k";
+      }
+      item.textContent = String(value);
+      list.appendChild(item);
+    });
+
+    return list;
+  }
+
+  function initRepoFacts() {
+    var repos = document.querySelectorAll(".md-source__repository");
+    if (!repos.length) return;
+
+    var empty = [];
+    for (var i = 0; i < repos.length; i++) {
+      if (!repos[i].querySelector(".md-source__facts")) empty.push(repos[i]);
+    }
+    if (!empty.length) return;
+
+    var facts = buildRepoFacts();
+    if (!facts) return;
+
+    for (var r = 0; r < empty.length; r++) {
+      empty[r].appendChild(facts.cloneNode(true));
+      empty[r].classList.add("md-source__repository--active");
+    }
+  }
+
+  // The header link survives instant navigation, so watch it once: when
+  // Material finally receives the stats, fill in the sidebar copy as well.
+  function initRepoFactsObserver() {
+    var headerRepo = document.querySelector(
+      ".md-header .md-source__repository"
+    );
+    if (!headerRepo || headerRepo.dataset.hpRepoObserver === "1") return;
+    headerRepo.dataset.hpRepoObserver = "1";
+
+    if (typeof MutationObserver !== "function") return;
+    new MutationObserver(initRepoFacts).observe(headerRepo, {
+      childList: true,
+    });
+  }
+
+  // Desktop reading controls: two header buttons that hide/show the primary
+  // navigation and the table of contents. The choice is remembered in
+  // localStorage and the hidden classes live on <html>, so instant navigation
+  // (which replaces the sidebars) keeps the same state.
+  var SIDEBAR_STATE_KEY = "hpHiddenSidebars";
+  var hiddenSidebars = null;
+
+  function getHiddenSidebars() {
+    if (hiddenSidebars) return hiddenSidebars;
+    hiddenSidebars = { nav: false, toc: false };
+    try {
+      var raw = window.localStorage.getItem(SIDEBAR_STATE_KEY);
+      if (raw) {
+        var stored = JSON.parse(raw);
+        hiddenSidebars.nav = Boolean(stored && stored.nav);
+        hiddenSidebars.toc = Boolean(stored && stored.toc);
+      }
+    } catch (error) {
+      // Storage can be blocked in private/embedded browsers; keep the defaults.
+    }
+    return hiddenSidebars;
+  }
+
+  function saveHiddenSidebars() {
+    try {
+      window.localStorage.setItem(
+        SIDEBAR_STATE_KEY,
+        JSON.stringify(getHiddenSidebars())
+      );
+    } catch (error) {
+      // The toggle still works for this page even if saving fails.
+    }
+  }
+
+  function syncSidebarButtons() {
+    var state = getHiddenSidebars();
+    var buttons = document.querySelectorAll(".hp-sidebar-toggle");
+    for (var i = 0; i < buttons.length; i++) {
+      var key = buttons[i].getAttribute("data-hp-sidebar");
+      var hidden = Boolean(state[key]);
+      var name = key === "nav" ? "قائمة التصفح" : "فهرس المحتويات";
+      var label = (hidden ? "إظهار " : "إخفاء ") + name;
+      buttons[i].title = label;
+      buttons[i].setAttribute("aria-label", label);
+      buttons[i].setAttribute("aria-pressed", hidden ? "true" : "false");
+    }
+  }
+
+  function applyHiddenSidebars() {
+    var state = getHiddenSidebars();
+    var root = document.documentElement;
+    root.classList.toggle("hp-hide-nav", state.nav);
+    root.classList.toggle("hp-hide-toc", state.toc);
+    syncSidebarButtons();
+  }
+
+  function sidebarButton(target, path) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "md-header__button md-icon hp-sidebar-toggle";
+    button.setAttribute("data-hp-sidebar", target);
+    button.setAttribute("aria-pressed", "false");
+    button.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+      path +
+      '"/></svg>';
+    return button;
+  }
+
+  function initSidebarControls() {
+    var header = document.querySelector(".md-header__inner");
+    if (!header) return;
+
+    if (!header.querySelector(".hp-sidebar-controls")) {
+      var host = document.createElement("div");
+      host.className = "hp-sidebar-controls";
+      host.appendChild(
+        sidebarButton("nav", "M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z")
+      );
+      host.appendChild(
+        sidebarButton(
+          "toc",
+          "M3 9h14V7H3zm0 4h14v-2H3zm0 4h14v-2H3zm16 0h2v-2h-2zm0-10v2h2V7zm0 6h2v-2h-2z"
+        )
+      );
+
+      var palette = header.querySelector(".md-header__option");
+      if (palette && palette.parentNode === header) {
+        header.insertBefore(host, palette.nextSibling);
+      } else {
+        header.appendChild(host);
+      }
+
+      host.addEventListener("click", function (event) {
+        var node = event.target;
+        var button =
+          node && node.closest ? node.closest(".hp-sidebar-toggle") : null;
+        if (!button) return;
+
+        var key = button.getAttribute("data-hp-sidebar");
+        var state = getHiddenSidebars();
+        state[key] = !state[key];
+        saveHiddenSidebars();
+        applyHiddenSidebars();
+      });
+    }
+
+    applyHiddenSidebars();
+  }
+
   function initAll() {
     initHeaderSearchMessage();
     initSearchHighlightSync();
     initHomePage();
     initTocNavigation();
     syncLayoutMetrics();
+    initRepoFactsObserver();
+    initRepoFacts();
+    initSidebarControls();
   }
 
   window.addEventListener("resize", syncLayoutMetrics);

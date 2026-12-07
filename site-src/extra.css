@@ -665,6 +665,8 @@ body:has(.home-page) .md-content {
   color: var(--hp-muted);
   font-size: 1.04rem;
   line-height: 1.85;
+  /* Keep the two lines visually even instead of leaving one short line. */
+  text-wrap: balance;
 }
 
 .md-typeset .home-page .hero-actions {
@@ -802,6 +804,14 @@ body:has(.home-page) .md-content {
   line-height: 1.95;
   color: #d5cdb8;
   overflow-x: auto;
+  /* The terminal only overflows by a few pixels on narrow phones; keep the
+     touch scrolling but hide the scrollbar so it does not draw a bar across
+     the bottom of the window. */
+  scrollbar-width: none;
+}
+
+.md-typeset .home-page .terminal pre::-webkit-scrollbar {
+  display: none;
 }
 
 .md-typeset .home-page .terminal pre > code {
@@ -1326,7 +1336,31 @@ body:has(.home-page) .md-content {
     gap: 4px;
   }
   .md-typeset .home-page .terminal { transform: none; }
-  .md-typeset .home-page .notice { padding: 18px; }
+  .md-typeset .home-page .notice {
+    padding: 18px;
+  }
+  /* On phones the icon used to eat a whole column of the notice, leaving the
+     text in a narrow strip that wrapped awkwardly. Put it in the title row
+     and let the list use the full width of the card. */
+  .md-typeset .home-page .notice {
+    display: block;
+  }
+  .md-typeset .home-page .notice-icon {
+    position: absolute;
+    inset-block-start: 18px;
+    inset-inline-start: 18px;
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .md-typeset .home-page .notice h3 {
+    display: flex;
+    align-items: center;
+    min-height: 34px;
+    margin-bottom: 8px;
+    padding-inline-start: 44px;
+    line-height: 1.2;
+  }
   .md-typeset .home-page .section-head p { font-size: 0.88rem; }
 }
 
@@ -1376,6 +1410,14 @@ body:has(.home-page) .md-content {
 
 /* One search box per page: the home page already has its own lab search. */
 body:has(.home-page) .md-search {
+  display: none;
+}
+
+/* Material keeps the header search trigger (the magnifier label) even when
+   the search dialog itself is hidden above. On mobile that left a dead
+   button which, when tapped, only toggled #__search and hid the theme
+   switch. Hide the trigger too, so the home page has a single search box. */
+body:has(.home-page) .md-header label[for="__search"] {
   display: none;
 }
 
@@ -1552,4 +1594,95 @@ body:has(.home-page) .md-search {
 .md-typeset pre > code::-webkit-scrollbar-thumb {
   background: var(--site-border-strong);
   border-radius: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Mobile drawer header                                                */
+/*                                                                     */
+/* Material stacks the avatar above the site title and reserves a tall  */
+/* 5.6rem title bar for it. Put the avatar and the Arabic title on one  */
+/* row instead, with the circle sized to match the text.                */
+/* ------------------------------------------------------------------ */
+@media screen and (max-width: 76.234375em) {
+  .md-nav--primary > .md-nav__title[for="__drawer"] {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: auto;
+    min-height: 3.6rem;
+    padding: 0.7rem 0.8rem;
+    line-height: 1.35;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  .md-nav--primary > .md-nav__title[for="__drawer"] .md-nav__button.md-logo {
+    position: static;
+    inset: auto;
+    display: block;
+    float: none;
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0;
+    margin: 0;
+  }
+
+  .md-nav--primary > .md-nav__title[for="__drawer"] .md-nav__button.md-logo img {
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
+    max-width: none;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Desktop sidebar toggles                                             */
+/*                                                                     */
+/* Two small header buttons that let the reader hide the navigation    */
+/* and/or the table of contents while staying on the article. The      */
+/* state is stored by homepage.js and applied on <html>.                */
+/* ------------------------------------------------------------------ */
+.hp-sidebar-controls {
+  display: none;
+  align-items: center;
+}
+
+.hp-sidebar-toggle {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  font: inherit;
+}
+
+.hp-sidebar-toggle svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: currentColor;
+}
+
+.hp-sidebar-toggle[aria-pressed="true"] {
+  opacity: 0.45;
+}
+
+.hp-sidebar-toggle:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+
+@media screen and (min-width: 76.25em) {
+  .hp-sidebar-controls {
+    display: flex;
+  }
+
+  html.hp-hide-nav .md-sidebar--primary,
+  html.hp-hide-toc .md-sidebar--secondary {
+    display: none !important;
+  }
+}
+
+/* The home page has no sidebars, so the buttons would do nothing there. */
+body:has(.home-page) .hp-sidebar-controls {
+  display: none !important;
 }
