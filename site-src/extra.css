@@ -131,6 +131,15 @@
   color: var(--site-text);
 }
 
+/* The "Copied to clipboard" toast (Material's .md-dialog) uses the inverted
+   palette: a fg-coloured background with a bg-coloured label. The broad
+   `.md-typeset` colour above overrides that label, making it the same colour
+   as the box. Restore the intended colour for this element only. */
+.md-dialog .md-dialog__inner,
+.md-typeset.md-dialog__inner {
+  color: var(--md-default-bg-color);
+}
+
 .md-typeset p,
 .md-typeset li {
   line-height: 1.95;
