@@ -664,6 +664,11 @@ body:has(.home-page) .md-content {
   color: var(--hp-text);
   text-wrap: balance;
   white-space: nowrap;
+  /* The global `.md-typeset h1` rule forces lab titles to LTR. The home hero
+     is an Arabic sentence, so restore RTL here: "حل لابات" sits on the right
+     and "PortSwigger" follows to its left, reading right-to-left. */
+  direction: rtl;
+  text-align: right;
 }
 
 .md-typeset .home-page .grad {
