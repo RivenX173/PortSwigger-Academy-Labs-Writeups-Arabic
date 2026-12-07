@@ -2,7 +2,7 @@ site_name: حل لابات PortSwigger بالعربي
 site_url: https://rivenx173.github.io/PortSwigger-Academy-Labs-Writeups-Arabic/
 site_description: "حل وشرح جميع لابات PortSwigger Web Security Academy بالعربي: الهدف، خطوات الاستغلال، والترقيع."
 site_author: RivenX173
-copyright: RivenX173 · PortSwigger Arabic lab writeups
+copyright: © 2026 RivenX173 · PortSwigger Arabic lab writeups · CC BY-NC 4.0
 
 # ملفات الشرح الأصلية لا يتم نقلها أو تعديلها.
 # سكربت scripts/prepare_site.py يبني نسخة مؤقتة داخل .site-docs وقت البناء فقط.
