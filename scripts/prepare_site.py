@@ -225,7 +225,7 @@ CATEGORIES: dict[str, tuple[str, str, str, str]] = {
         "اختبار واجهات API واكتشاف ثغرات التوثيق والصلاحيات.",
     ),
     "Cross-origin-resource-sharing-CORS": (
-        "CORS",
+        "Cross-Origin Resource Sharing",
         "CORS",
         "cors cross origin resource sharing cross-origin-resource-sharing-cors",
         "إعدادات CORS غير الآمنة التي تسمح بقراءة بيانات عبر Origins غير موثوقة.",
