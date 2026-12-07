@@ -3,7 +3,7 @@
 <h1>
   PortSwigger Web Security Academy — Complete Lab Walkthroughs (279/279)
   <br><br>
-  <sup>شرح وحلول جميع اللابات بالعربي مع خطوات الاستغلال وطرق ترقيع الثغرات</sup>
+  <sup>حل جميع اللابات بالعربي مع خطوات الاستغلال وطرق ترقيع الثغرات</sup>
 </h1>
 
 [![PortSwigger Academy](https://img.shields.io/badge/PortSwigger%20Academy-279%2F279%20Completed-ff6633?style=for-the-badge&logo=burpsuite&logoColor=white)](https://portswigger.net/web-security)
