@@ -506,6 +506,29 @@ def make_assets() -> None:
         shutil.copy2(verification, DOCS / verification.name)
 
 
+def make_pwa() -> None:
+    """Copy the web app manifest and its icons into the generated site.
+
+    The manifest must be served from the site root so its ``scope`` covers
+    every lab page.  This only adds files; the manifest itself is kept in
+    ``site-src/pwa`` next to the other site assets.
+    """
+    source = SRC / "pwa"
+    manifest = source / "manifest.webmanifest"
+    if not manifest.is_file():
+        return
+
+    shutil.copy2(manifest, DOCS / "manifest.webmanifest")
+
+    icons = source / "icons"
+    if not icons.is_dir():
+        return
+    target = DOCS / "assets" / "pwa"
+    target.mkdir(parents=True, exist_ok=True)
+    for icon in icons.glob("*.png"):
+        shutil.copy2(icon, target / icon.name)
+
+
 def make_robots() -> None:
     (DOCS / "robots.txt").write_text(
         "User-agent: *\n"
@@ -518,6 +541,7 @@ def make_robots() -> None:
 def main() -> None:
     folders = copy_lab_folders()
     make_assets()
+    make_pwa()
     apply_page_titles(folders)
 
     by_name = {folder.name: folder for folder in folders}
