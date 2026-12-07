@@ -104,4 +104,6 @@ You can connect with me on [X (Twitter)](https://x.com/RivenX173).
 ## License
 
 - **Written Content & Lab Walkthroughs:** Licensed under the [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/) license. You are free to share and adapt the writeups for non-commercial purposes, provided appropriate credit is given.
-- **Code, Scripts & Website Configuration:** Licensed under the [MIT License](LICENSE).
+- **Code, Scripts & Website Configuration:** Licensed under the [MIT License](https://opensource.org/licenses/MIT).
+
+See the [LICENSE](LICENSE) file for the full text of both licenses.

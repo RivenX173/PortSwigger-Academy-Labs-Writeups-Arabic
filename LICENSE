@@ -1,4 +1,36 @@
-MIT License
+LICENSING NOTICE
+===================
+
+This repository is licensed under two separate licenses depending on the type of file:
+
+1. Written Content & Lab Walkthroughs (Markdown files, articles, documentation text, and images):
+   Licensed under the Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) License.
+
+2. Code, Scripts & Website Configuration (HTML, CSS, JS, Python, YAML, and MkDocs setup):
+   Licensed under the MIT License.
+
+--------------------------------------------------------------------------------
+PART 1: CREATIVE COMMONS ATTRIBUTION-NONCOMMERCIAL 4.0 INTERNATIONAL (CC BY-NC 4.0)
+(Applies to all Written Content & Lab Walkthroughs)
+--------------------------------------------------------------------------------
+
+Copyright (c) 2026 RivenX173
+
+You are free to:
+- Share — copy and redistribute the material in any medium or format.
+- Adapt — remix, transform, and build upon the material.
+
+Under the following terms:
+- Attribution — You must give appropriate credit, provide a link to the license, and indicate if changes were made.
+- NonCommercial — You may not use the material for commercial purposes.
+- No additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+
+Full legal code: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+--------------------------------------------------------------------------------
+PART 2: MIT LICENSE
+(Applies to all Code, Scripts & Website Configuration)
+--------------------------------------------------------------------------------
 
 Copyright (c) 2026 RivenX173
 
