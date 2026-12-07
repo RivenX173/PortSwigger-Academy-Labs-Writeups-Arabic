@@ -245,6 +245,7 @@ INLINE_CODE_RE = re.compile(r"`([^`]*)`")
 STRONG_RE = re.compile(r"(\*\*|__)(.+?)\1")
 EM_RE = re.compile(r"(?<![A-Za-z0-9])([*_])([^*_]+)\1(?![A-Za-z0-9])")
 FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
+LIST_START_RE = re.compile(r"^ {0,3}(?:[-+*]|\d{1,9}[.)])\s+\S")
 
 
 def copy_lab_folders() -> list[Path]:
@@ -364,6 +365,54 @@ def normalize_fences(path: Path) -> None:
         path.write_text(new_text, encoding="utf-8")
 
 
+def normalize_lists(path: Path) -> None:
+    """Add the blank line Python-Markdown needs before a top-level list.
+
+    Many writeups put a numbered/bulleted list directly under a paragraph
+    (``**ملاحظات هامة:**`` followed by ``1. ...``), which GitHub renders as a
+    list but Python-Markdown folds into the paragraph.  Only top-level list
+    markers outside fenced code are considered; list continuation lines and
+    indented blocks are left untouched.
+    """
+    text = path.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff")
+    lines = text.split("\n")
+    out: list[str] = []
+    fence_char: str | None = None
+    fence_len = 0
+
+    for line in lines:
+        match = FENCE_RE.match(line)
+        if fence_char is None:
+            if match and not match.group(1):
+                fence_char = match.group(2)[0]
+                fence_len = len(match.group(2))
+            elif (
+                LIST_START_RE.match(line)
+                and out
+                and out[-1].strip()
+                and out[-1][:1] not in (" ", "\t")
+                and not LIST_START_RE.match(out[-1])
+                and not FENCE_RE.match(out[-1])
+                and not out[-1].lstrip().startswith(">")
+            ):
+                out.append("")
+            out.append(line)
+        else:
+            out.append(line)
+            if (
+                match
+                and not match.group(1)
+                and match.group(2)[0] == fence_char
+                and len(match.group(2)) >= fence_len
+                and not match.group(3).strip()
+            ):
+                fence_char = None
+
+    new_text = "\n".join(out)
+    if new_text != text:
+        path.write_text(new_text, encoding="utf-8")
+
+
 def apply_page_titles(folders: list[Path]) -> None:
     """Normalise the copied Markdown and add a clean front-matter title."""
     for folder in folders:
@@ -380,6 +429,7 @@ def apply_page_titles(folders: list[Path]) -> None:
             if lab.name == "index.md":
                 continue
             normalize_fences(lab)
+            normalize_lists(lab)
             add_page_title(lab, lab_title(lab), kicker)
 
 

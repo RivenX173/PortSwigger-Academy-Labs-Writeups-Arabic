@@ -84,7 +84,10 @@
    `HTML Entities` must not reorder the Arabic words around it. */
 .md-typeset code {
   direction: ltr;
-  unicode-bidi: isolate;
+  /* `plaintext` lets the browser pick the base direction from the first
+     strong character in the token. English code stays LTR, while an Arabic
+     word such as `ملاحظة:` stays RTL and keeps its colon in the right place. */
+  unicode-bidi: plaintext;
   font-family: var(--site-mono);
   font-size: 0.84em;
   padding: 0.08em 0.34em;
@@ -188,6 +191,10 @@
   padding-bottom: 0.55rem;
   border-bottom: 1px solid var(--site-border);
   font-size: 1.95em;
+  /* Lab titles are English, so keep them LTR even inside the RTL article.
+     Only the H1 is affected; the Arabic body text below stays RTL. */
+  direction: ltr;
+  text-align: left;
 }
 
 .md-typeset h2 {
@@ -1462,13 +1469,16 @@ body:has(.home-page) .md-header label[for="__search"] {
   color: var(--site-text);
 }
 
-/* Long English lab titles: two lines maximum, no wall of text. */
-.md-nav--primary .md-nav__link .md-ellipsis {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+/* Long English lab titles: show them in full instead of clipping them to
+   two lines. The text stays right-aligned, but its own direction is LTR so
+   the ellipsis/word order is not flipped by the surrounding RTL sidebar. */
+.md-nav--primary .md-nav__item .md-nav__link .md-ellipsis {
+  display: block;
+  overflow: visible;
   white-space: normal;
+  overflow-wrap: anywhere;
+  direction: ltr;
+  text-align: right;
   line-height: 1.5;
 }
 
