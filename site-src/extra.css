@@ -603,6 +603,13 @@ body:has(.home-page) .md-content {
   min-width: 0;
 }
 
+/* The heading is measured against its own column so the first line
+   ("حل لابات PortSwigger") always stays on one line, at any zoom level,
+   without spilling out of the column. */
+.md-typeset .home-page .hero-copy {
+  container-type: inline-size;
+}
+
 .md-typeset .home-page .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -632,13 +639,15 @@ body:has(.home-page) .md-content {
 
 .md-typeset .home-page .hero h1 {
   margin: 24px 0 18px;
+  padding-bottom: 0.85rem;
   font-family: var(--hp-serif);
-  font-size: clamp(2.5rem, 5.1vw, 4.15rem);
+  font-size: min(clamp(2.5rem, 5.1vw, 4.15rem), 10.9cqi);
   line-height: 1.22;
   font-weight: 700;
   letter-spacing: 0;
   color: var(--hp-text);
   text-wrap: balance;
+  white-space: nowrap;
 }
 
 .md-typeset .home-page .grad {
@@ -1297,7 +1306,7 @@ body:has(.home-page) .md-content {
     width: min(100% - 28px, 1160px);
   }
   .md-typeset .home-page .hero h1 {
-    font-size: clamp(2.1rem, 10.4vw, 2.9rem);
+    font-size: min(clamp(2.1rem, 10.4vw, 2.9rem), 10.9cqi);
   }
   .md-typeset .home-page .hero-actions .hp-btn { width: 100%; }
   .md-typeset .home-page .stats { gap: 16px 0; }
