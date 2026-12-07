@@ -1445,6 +1445,13 @@ body:has(.home-page) .md-header label[for="__search"] {
   color: var(--site-muted);
 }
 
+/* Material paints the header search icon with --md-primary-bg-color (white),
+   which was fine only while the box kept the theme's light background. Our
+   box uses the cream surface, so give the icon a palette colour instead. */
+.md-search__input + .md-search__icon {
+  color: var(--site-muted);
+}
+
 .md-nav {
   font-size: 0.72rem;
 }
