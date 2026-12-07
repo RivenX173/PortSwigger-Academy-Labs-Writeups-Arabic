@@ -806,7 +806,8 @@ body:has(.home-page) .md-content {
   overflow-x: auto;
   /* The terminal only overflows by a few pixels on narrow phones; keep the
      touch scrolling but hide the scrollbar so it does not draw a bar across
-     the bottom of the window. */
+     the bottom of the window. The global `pre > code` rule is the element
+     that actually scrolls, so hide its bar as well. */
   scrollbar-width: none;
 }
 
@@ -818,6 +819,11 @@ body:has(.home-page) .md-content {
   background: none;
   color: inherit;
   font-size: inherit;
+  scrollbar-width: none;
+}
+
+.md-typeset .home-page .terminal pre > code::-webkit-scrollbar {
+  display: none;
 }
 
 .md-typeset .home-page .prompt { color: #c9a96b; }

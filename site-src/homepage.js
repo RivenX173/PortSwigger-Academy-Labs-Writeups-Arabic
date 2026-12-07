@@ -497,9 +497,13 @@
           event.preventDefault();
           event.stopImmediatePropagation();
 
-          // Close the mobile table of contents drawer after choosing an entry.
+          // Choosing an entry must dismiss the whole mobile drawer, not just
+          // step back to the page list. Reset the nested TOC toggle first, then
+          // close the primary drawer so the article is visible immediately.
           var tocToggle = document.getElementById("__toc");
           if (tocToggle && tocToggle.checked) tocToggle.checked = false;
+          var drawerToggle = document.getElementById("__drawer");
+          if (drawerToggle && drawerToggle.checked) drawerToggle.checked = false;
 
           scrollToTocTarget(anchor, true);
         },
@@ -688,31 +692,44 @@
     return button;
   }
 
+  function sidebarControlsHost(side) {
+    var host = document.createElement("div");
+    host.className = "hp-sidebar-controls hp-sidebar-controls--" + side;
+    return host;
+  }
+
   function initSidebarControls() {
     var header = document.querySelector(".md-header__inner");
     if (!header) return;
 
-    if (!header.querySelector(".hp-sidebar-controls")) {
-      var host = document.createElement("div");
-      host.className = "hp-sidebar-controls";
-      host.appendChild(
+    // Navigation lives on the right side and the table of contents on the
+    // left, so put each button on its own edge of the header. That makes it
+    // obvious which sidebar every button hides: the one directly below it.
+    var navHost = header.querySelector(".hp-sidebar-controls--nav");
+    if (!navHost) {
+      navHost = sidebarControlsHost("nav");
+      navHost.appendChild(
         sidebarButton("nav", "M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z")
       );
-      host.appendChild(
+      header.insertBefore(navHost, header.firstChild);
+    }
+
+    var tocHost = header.querySelector(".hp-sidebar-controls--toc");
+    if (!tocHost) {
+      tocHost = sidebarControlsHost("toc");
+      tocHost.appendChild(
         sidebarButton(
           "toc",
           "M3 9h14V7H3zm0 4h14v-2H3zm0 4h14v-2H3zm16 0h2v-2h-2zm0-10v2h2V7zm0 6h2v-2h-2z"
         )
       );
+      header.appendChild(tocHost);
+    }
 
-      var palette = header.querySelector(".md-header__option");
-      if (palette && palette.parentNode === header) {
-        header.insertBefore(host, palette.nextSibling);
-      } else {
-        header.appendChild(host);
-      }
+    if (header.dataset.hpSidebarControls !== "1") {
+      header.dataset.hpSidebarControls = "1";
 
-      host.addEventListener("click", function (event) {
+      header.addEventListener("click", function (event) {
         var node = event.target;
         var button =
           node && node.closest ? node.closest(".hp-sidebar-toggle") : null;
