@@ -13,7 +13,7 @@ http://test?&apos;-alert(1)-&apos;
 - الـ `&apos;`: ويمثل علامة الاقتباس الفردية (`'`)، حيث يستخدم هذا الترميز لتجاوز الـ `WAF` أو فلاتر الإدخال التي تحظر رمز `'` الصريح، وإذا وُضع داخل خاصية `HTML`، مثل خصائص الأحداث: `onclick`، `onload`، أو سمات الـ `HTML`، فإن المتصفح يقوم بفك ترميز `&apos;` تلقائياً إلى `'` قبل إرسال الكود لمحرك الجافا سكريبت.
 - الـ `-`: في جافا سكريبت، تُستخدم علامة الطرح (`-`) أو الجمع (`+`) كحيلة لتنفيذ الدالة `alert(1)` داخل سياق نصي قائم بالفعل، حيث يحاول المحرك حساب ناتج العملية فينفذ `alert(1)` أولاً دون إحداث خطأ في بناء الجملة `Syntax Error`.
 ## **`ترقيع الثغرة`**
-**`نفس ترقيع لاب` [Stored XSS into HTML context with nothing encoded](./Stored-XSS-into-HTML-context-with-nothing-encoded.md)
+**`نفس ترقيع لاب`** [Stored XSS into HTML context with nothing encoded](./Stored-XSS-into-HTML-context-with-nothing-encoded.md)
 
 ويجب تجنب وضع بيانات المستخدم داخل خصائص مثل `onclick` تماماً.
 
