@@ -73,9 +73,10 @@
   --md-footer-bg-color--dark: #080c08;
 }
 
-/* Avatar logo */
 .md-header__button.md-logo img,
 .md-header__button.md-logo svg {
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
 }
 
