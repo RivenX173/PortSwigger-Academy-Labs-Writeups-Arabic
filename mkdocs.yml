@@ -15,8 +15,8 @@ theme:
   language: ar-custom
   direction: rtl
   custom_dir: overrides
-  logo: https://avatars.githubusercontent.com/u/283069949?v=4
-  favicon: https://avatars.githubusercontent.com/u/283069949?v=4
+  logo: assets/pwa/icon-192.png
+  favicon: assets/pwa/icon-192.png
   font:
     text: IBM Plex Sans Arabic
     code: IBM Plex Mono
