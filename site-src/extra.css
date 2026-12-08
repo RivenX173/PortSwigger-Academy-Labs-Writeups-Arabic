@@ -590,7 +590,13 @@ body:has(.home-page) .md-content {
   content: "";
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-end: -110px;
+  /* The ring used to be pinned to the page edge. On wide screens (or when the
+     browser is zoomed out) the terminal moves to the centred column while the
+     ring stays on the far left, so the two drift apart. Keep the original
+     position through laptop widths, then move the ring with the centred
+     layout so the gap between it and the shell stays constant instead of
+     growing on wider screens. */
+  inset-inline-end: max(-110px, calc((100% - 1366px) / 2 - 110px));
   width: min(720px, 82vw);
   aspect-ratio: 1;
   transform: translateY(-50%);
@@ -1346,14 +1352,19 @@ body:has(.home-page) .md-content {
     font-size: min(clamp(2.1rem, 10.4vw, 2.9rem), 10.9cqi);
   }
   .md-typeset .home-page .hero-actions .hp-btn { width: 100%; }
+  /* On phones the four stats sit in two rows of two. A vertical separator
+     that only spans one row looked broken, so remove the separators in this
+     layout and keep the two columns aligned. Four stats in one row (wider
+     screens) keep their separators. */
   .md-typeset .home-page .stats { gap: 16px 0; }
   .md-typeset .home-page .stat {
     flex: 1 1 50%;
     padding-inline: 16px;
-  }
-  .md-typeset .home-page .stat:nth-child(4) {
-    padding-inline-start: 0;
     border-inline-start: 0;
+  }
+  /* In RTL the odd items are the right-hand column. */
+  .md-typeset .home-page .stat:nth-child(odd) {
+    padding-inline-start: 0;
   }
   .md-typeset .home-page .cards { grid-template-columns: 1fr; }
   .md-typeset .home-page .lab-results__list { grid-template-columns: 1fr; }
