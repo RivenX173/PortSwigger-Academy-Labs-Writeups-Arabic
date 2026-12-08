@@ -544,11 +544,39 @@
     }
   }
 
+  // Repository shown by the header (and drawer) source links.
+  var REPO_SLUG = "RivenX173/PortSwigger-Academy-Labs-Writeups-Arabic";
+
   // Material fetches the repository's stars/forks once and writes them into
   // the header source link. Instant navigation replaces the sidebar (and its
   // own source link) but keeps the header, so the drawer lost the stats until
   // a full reload. Re-apply the already-fetched facts to every empty source
   // link after each navigation, cloning the markup Material itself generated.
+  function formatRepoFact(value) {
+    if (typeof value === "number" && value > 999) {
+      var digits = +((value - 950) % 1000 > 99);
+      value = ((value + 1e-6) / 1000).toFixed(digits) + "k";
+    }
+    return String(value);
+  }
+
+  // `fallback` marks facts that did not come from Material itself, so they can
+  // be removed if Material's own request eventually succeeds (no duplicates).
+  function createRepoFacts(values, fallback) {
+    var list = document.createElement("ul");
+    list.className = "md-source__facts";
+    if (fallback) list.setAttribute("data-hp-repo-facts", "1");
+
+    Object.keys(values).forEach(function (key) {
+      var item = document.createElement("li");
+      item.className = "md-source__fact md-source__fact--" + key;
+      item.textContent = formatRepoFact(values[key]);
+      list.appendChild(item);
+    });
+
+    return list;
+  }
+
   function buildRepoFacts() {
     var existing = document.querySelector(
       ".md-source__repository .md-source__facts"
@@ -571,25 +599,19 @@
     var keys = Object.keys(stored);
     if (!keys.length) return null;
 
-    var list = document.createElement("ul");
-    list.className = "md-source__facts";
-
+    var values = {};
     keys.forEach(function (key) {
       var value = stored[key];
-      var item = document.createElement("li");
-      item.className = "md-source__fact md-source__fact--" + key;
-      if (typeof value === "number" && value > 999) {
-        var digits = +((value - 950) % 1000 > 99);
-        value = ((value + 1e-6) / 1000).toFixed(digits) + "k";
+      if (typeof value === "number" || typeof value === "string") {
+        values[key] = value;
       }
-      item.textContent = String(value);
-      list.appendChild(item);
     });
+    if (!Object.keys(values).length) return null;
 
-    return list;
+    return createRepoFacts(values, false);
   }
 
-  function initRepoFacts() {
+  function fillEmptyRepoLinks(facts) {
     var repos = document.querySelectorAll(".md-source__repository");
     if (!repos.length) return;
 
@@ -597,14 +619,104 @@
     for (var i = 0; i < repos.length; i++) {
       if (!repos[i].querySelector(".md-source__facts")) empty.push(repos[i]);
     }
-    if (!empty.length) return;
-
-    var facts = buildRepoFacts();
-    if (!facts) return;
 
     for (var r = 0; r < empty.length; r++) {
       empty[r].appendChild(facts.cloneNode(true));
       empty[r].classList.add("md-source__repository--active");
+    }
+  }
+
+  function initRepoFacts() {
+    var emptyCount = 0;
+    var repos = document.querySelectorAll(".md-source__repository");
+    for (var i = 0; i < repos.length; i++) {
+      if (!repos[i].querySelector(".md-source__facts")) emptyCount++;
+    }
+    if (!emptyCount) return;
+
+    var facts = buildRepoFacts();
+    if (!facts) return;
+
+    fillEmptyRepoLinks(facts);
+  }
+
+  // Material fetches the counts from the anonymous GitHub API, whose hourly
+  // quota is shared per visitor IP. When that quota is exhausted (or the API
+  // is blocked) Material silently renders no facts at all. Ask shields.io for
+  // the same public numbers instead: it keeps its own GitHub token, answers
+  // with CORS enabled, and therefore does not consume the visitor's quota.
+  function fetchRepoCount(kind) {
+    var url = "https://img.shields.io/github/" + kind + "/" + REPO_SLUG + ".json";
+    var options = { credentials: "omit" };
+    var controller = null;
+    var timer = null;
+
+    if (typeof window.AbortController === "function") {
+      controller = new window.AbortController();
+      options.signal = controller.signal;
+      timer = window.setTimeout(function () {
+        controller.abort();
+      }, 8000);
+    }
+
+    return window
+      .fetch(url, options)
+      .then(function (response) {
+        if (!response.ok) throw new Error("shields " + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        var value = data && data.value != null ? Number(data.value) : NaN;
+        if (!isFinite(value) || value < 0) throw new Error("no count");
+        return Math.round(value);
+      })
+      .then(
+        function (value) {
+          if (timer) window.clearTimeout(timer);
+          return value;
+        },
+        function (error) {
+          if (timer) window.clearTimeout(timer);
+          throw error;
+        }
+      );
+  }
+
+  var repoFallbackState = "idle";
+
+  function loadFallbackRepoFacts() {
+    if (repoFallbackState !== "idle") return;
+    if (!window.fetch) return;
+    // Material may still be mid-request; never add a second copy.
+    if (document.querySelector(".md-source__facts")) return;
+
+    repoFallbackState = "loading";
+    Promise.all([fetchRepoCount("stars"), fetchRepoCount("forks")])
+      .then(function (counts) {
+        repoFallbackState = "done";
+        // A late Material response wins: skip if facts appeared meanwhile.
+        if (document.querySelector(".md-source__facts")) return;
+        fillEmptyRepoLinks(
+          createRepoFacts({ stars: counts[0], forks: counts[1] }, true)
+        );
+      })
+      .catch(function () {
+        // Allow a later navigation to retry instead of giving up for good.
+        repoFallbackState = "idle";
+      });
+  }
+
+  // Remove our stand-in facts when Material itself renders the real ones.
+  function dropFallbackRepoFacts() {
+    var baked = document.querySelectorAll(
+      ".md-source__facts[data-hp-repo-facts]"
+    );
+    if (!baked.length) return;
+    if (!document.querySelector(".md-source__facts:not([data-hp-repo-facts])")) {
+      return;
+    }
+    for (var i = 0; i < baked.length; i++) {
+      if (baked[i].parentNode) baked[i].parentNode.removeChild(baked[i]);
     }
   }
 
@@ -618,7 +730,10 @@
     headerRepo.dataset.hpRepoObserver = "1";
 
     if (typeof MutationObserver !== "function") return;
-    new MutationObserver(initRepoFacts).observe(headerRepo, {
+    new MutationObserver(function () {
+      dropFallbackRepoFacts();
+      initRepoFacts();
+    }).observe(headerRepo, {
       childList: true,
     });
   }
@@ -754,6 +869,10 @@
     syncLayoutMetrics();
     initRepoFactsObserver();
     initRepoFacts();
+    // Let Material's own request settle first; this only fills the links when
+    // Material came back empty (for example because the GitHub API quota ran
+    // out), so the star/fork numbers never silently disappear.
+    window.setTimeout(loadFallbackRepoFacts, 1500);
     initSidebarControls();
   }
 
