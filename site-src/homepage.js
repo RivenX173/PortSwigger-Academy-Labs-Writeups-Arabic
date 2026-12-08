@@ -132,13 +132,17 @@
   }
 
   // Inline code in the writeups often wraps a whole Arabic phrase, sometimes
-  // with English words inside it, e.g. `(3.txt ثم 4.txt ثم 5.tx ...الخ)`.
+  // with English words inside it, e.g. `(3.txt ثم 4.txt ثم 5.tx ...الخ)` or
+  // `%s (الفراغ / Placeholder القياسي لأداة Turbo Intruder)`.
   // The stylesheet isolates inline code, and the base direction used to be
-  // guessed by the browser from the first strong character, so that span was
-  // laid out left-to-right and the Arabic words came out reversed. Give every
-  // inline code span an explicit dir: RTL when it contains Arabic, LTR for
-  // real code. Fenced code blocks (<pre>) are skipped, so their content is
-  // never touched.
+  // guessed by the browser from the first strong character, so a span that
+  // started with `3.txt` or `%s` was laid out left-to-right and the Arabic
+  // words (or the whole parenthetical) came out in the wrong place.
+  //
+  // Any inline span that contains Arabic is Arabic prose in this repository,
+  // so give it an RTL base direction. Latin words inside it stay their own
+  // LTR runs, which keeps phrases such as `Turbo Intruder` in order. Pure
+  // English spans stay LTR, and fenced code blocks (<pre>) are skipped.
   function initInlineCodeDirection() {
     var codes = document.querySelectorAll(".md-typeset code");
     for (var i = 0; i < codes.length; i++) {
