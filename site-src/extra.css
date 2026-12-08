@@ -86,10 +86,13 @@
    `HTML Entities` must not reorder the Arabic words around it. */
 .md-typeset code {
   direction: ltr;
-  /* `plaintext` lets the browser pick the base direction from the first
-     strong character in the token. English code stays LTR, while an Arabic
-     word such as `ملاحظة:` stays RTL and keeps its colon in the right place. */
-  unicode-bidi: plaintext;
+  /* `isolate` keeps the token self-contained without letting the browser
+     choose a base direction on its own. The base direction is set from the
+     content by homepage.js (`rtl` for Arabic/mixed Arabic spans, `ltr` for
+     real code), because `plaintext` picked LTR as soon as a span started
+     with something like `3.txt`, which reversed the Arabic words in phrases
+     such as `(3.txt ثم 4.txt ثم 5.tx ...الخ)`. */
+  unicode-bidi: isolate;
   font-family: var(--site-mono);
   font-size: 0.84em;
   padding: 0.08em 0.34em;
@@ -98,6 +101,14 @@
   color: var(--md-code-fg-color);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+/* Inline code that homepage.js detected as Arabic (or Arabic + English prose)
+   follows the RTL direction of the surrounding sentence. Pure English/code
+   spans keep the LTR default above. Fenced code blocks (<pre>) are never
+   given a dir attribute, so they always stay LTR. */
+.md-typeset code[dir="rtl"] {
+  direction: rtl;
 }
 
 .md-typeset pre,

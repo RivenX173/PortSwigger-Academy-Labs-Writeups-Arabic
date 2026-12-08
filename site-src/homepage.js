@@ -131,6 +131,24 @@
     }
   }
 
+  // Inline code in the writeups often wraps a whole Arabic phrase, sometimes
+  // with English words inside it, e.g. `(3.txt ثم 4.txt ثم 5.tx ...الخ)`.
+  // The stylesheet isolates inline code, and the base direction used to be
+  // guessed by the browser from the first strong character, so that span was
+  // laid out left-to-right and the Arabic words came out reversed. Give every
+  // inline code span an explicit dir: RTL when it contains Arabic, LTR for
+  // real code. Fenced code blocks (<pre>) are skipped, so their content is
+  // never touched.
+  function initInlineCodeDirection() {
+    var codes = document.querySelectorAll(".md-typeset code");
+    for (var i = 0; i < codes.length; i++) {
+      var code = codes[i];
+      if (code.closest("pre")) continue;
+      var dir = ARABIC_RE.test(code.textContent || "") ? "rtl" : "ltr";
+      if (code.getAttribute("dir") !== dir) code.setAttribute("dir", dir);
+    }
+  }
+
   function initHomePage() {
     var input = document.getElementById("hpSearchInput");
     if (!input) return;
@@ -862,6 +880,7 @@
   }
 
   function initAll() {
+    initInlineCodeDirection();
     initHeaderSearchMessage();
     initSearchHighlightSync();
     initHomePage();
