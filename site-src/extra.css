@@ -1708,13 +1708,29 @@ body:has(.home-page) .md-header label[for="__search"] {
   outline-offset: 2px;
 }
 
-@media screen and (min-width: 76.25em) {
-  .hp-sidebar-controls {
+/* Material shows the table of contents (secondary sidebar) starting at 60em,
+   but only turns the primary navigation into a static column at 76.25em.
+   Between those two widths the TOC used to be visible with no button to hide
+   it -- especially noticeable on tablets and when the browser is zoomed in.
+   Show each control exactly in the range where its sidebar exists: the TOC
+   button from 60em, the navigation button from 76.25em. Below 76.25em the
+   primary navigation is the mobile drawer, which already has its own toggle. */
+@media screen and (min-width: 60em) {
+  .hp-sidebar-controls--toc {
     display: flex;
   }
 
-  html.hp-hide-nav .md-sidebar--primary,
   html.hp-hide-toc .md-sidebar--secondary {
+    display: none !important;
+  }
+}
+
+@media screen and (min-width: 76.25em) {
+  .hp-sidebar-controls--nav {
+    display: flex;
+  }
+
+  html.hp-hide-nav .md-sidebar--primary {
     display: none !important;
   }
 }
