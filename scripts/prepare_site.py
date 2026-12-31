@@ -585,7 +585,7 @@ def main() -> None:
             '          <span class="card-main">\n'
             f'            <span class="card-title" dir="ltr">{html.escape(display)}</span>\n'
             "          </span>\n"
-            f'          <span class="card-count" title="عدد ملفات الشرح">{count}</span>\n'
+            f'          <span class="card-count" title="عدد اللابات">{count}</span>\n'
             "        </a>"
         )
 
